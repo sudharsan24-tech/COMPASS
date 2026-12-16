@@ -1,0 +1,155 @@
+{
+  "source_note": "Role requirements authored for COMPASS from public job descriptions and O*NET work activities (CC BY 4.0). Weights and levels are COMPASS judgements, not employer requirements.",
+  "roles": [
+    {
+      "slug": "data-analyst", "title": "Data Analyst",
+      "description": "Turns raw data into decisions: cleaning, querying, measuring and reporting. Works with business teams to define metrics and explain findings.",
+      "responsibilities": ["Write SQL against production and warehouse data", "Build dashboards and reports", "Define and check business metrics", "Present findings with a clear recommendation"],
+      "typical_tools": ["SQL", "Excel", "Power BI", "Python", "pandas"],
+      "project_ideas": ["Analyse a public dataset and publish a dashboard with three decisions it supports", "Build a data quality check for a messy CSV pipeline"],
+      "interview_topics": ["Explain a join you would use to combine orders and customers", "How do you check a dashboard number is correct?", "How do you handle missing data?"],
+      "related_concepts": ["Relational algebra", "Normalisation", "Aggregation", "Sampling"],
+      "skills": [["sql", 1.0, 4], ["excel", 0.6, 3], ["pandas", 0.9, 3], ["data-visualization", 0.9, 3], ["statistics", 0.8, 3], ["power-bi", 0.7, 3], ["communication", 0.6, 3], ["data-storytelling", 0.6, 3], ["database-design", 0.7, 2], ["python", 0.6, 2]]
+    },
+    {
+      "slug": "business-analyst", "title": "Business Analyst",
+      "description": "Bridges business needs and software delivery: elicits requirements, maps processes and defines acceptance criteria.",
+      "responsibilities": ["Run requirement workshops", "Write user stories and acceptance criteria", "Map current and target processes", "Support user acceptance testing"],
+      "typical_tools": ["Jira", "Confluence", "Excel", "SQL", "draw.io"],
+      "project_ideas": ["Document a real campus process and propose a software change with measurable benefit", "Write a requirements pack for a small booking system"],
+      "interview_topics": ["How do you handle conflicting stakeholders?", "Write acceptance criteria for a login feature", "How do you decide when a requirement is out of scope?"],
+      "related_concepts": ["Systems analysis", "Process modelling", "Requirements engineering"],
+      "skills": [["business-analysis", 1.0, 4], ["requirement-gathering", 1.0, 4], ["stakeholder-communication", 0.9, 3], ["communication", 0.8, 3], ["sql", 0.6, 2], ["agile", 0.6, 3], ["data-visualization", 0.5, 2], ["problem-solving", 0.6, 3]]
+    },
+    {
+      "slug": "data-scientist", "title": "Data Scientist",
+      "description": "Builds statistical and machine learning models to answer questions and improve decisions, with honest evaluation.",
+      "responsibilities": ["Frame a question as a measurable problem", "Build and validate models", "Quantify uncertainty", "Communicate limits of a model"],
+      "typical_tools": ["Python", "pandas", "scikit-learn", "SQL", "Jupyter"],
+      "project_ideas": ["Predict a real outcome with a clean train/validation split and report honest metrics", "Compare two models and explain why one wins"],
+      "interview_topics": ["How do you detect overfitting?", "Explain precision and recall with an example", "How would you design an experiment?"],
+      "related_concepts": ["Probability", "Regression", "Hypothesis testing", "Sampling"],
+      "skills": [["python", 1.0, 4], ["statistics", 1.0, 4], ["machine-learning", 1.0, 4], ["pandas", 0.9, 3], ["numpy", 0.8, 3], ["feature-engineering", 0.8, 3], ["data-visualization", 0.7, 3], ["sql", 0.7, 3], ["communication", 0.6, 3]]
+    },
+    {
+      "slug": "ai-engineer", "title": "AI Engineer",
+      "description": "Builds products that use machine learning and language models, including retrieval, evaluation and guardrails.",
+      "responsibilities": ["Design retrieval and generation pipelines", "Evaluate model output quality", "Add safety and cost controls", "Ship AI features with monitoring"],
+      "typical_tools": ["Python", "PyTorch", "FastAPI", "vector databases", "prompt tooling"],
+      "project_ideas": ["Build a grounded question answering service over a document set with citations and an evaluation set", "Add prompt injection tests to an AI feature"],
+      "interview_topics": ["How do you reduce hallucination?", "How do you evaluate a retrieval system?", "Where would you put a guardrail in a chat pipeline?"],
+      "related_concepts": ["Embeddings", "Vector similarity", "Retrieval", "Evaluation"],
+      "skills": [["python", 1.0, 4], ["machine-learning", 0.9, 3], ["nlp", 0.9, 3], ["rag", 0.9, 3], ["rest-api", 0.8, 3], ["fastapi", 0.7, 3], ["statistics", 0.6, 2], ["docker", 0.5, 2], ["security-fundamentals", 0.5, 2], ["testing", 0.6, 3]]
+    },
+    {
+      "slug": "machine-learning-engineer", "title": "Machine Learning Engineer",
+      "description": "Moves models from notebooks to reliable services: training, serving, monitoring and retraining.",
+      "responsibilities": ["Build training pipelines", "Serve models behind APIs", "Monitor drift and latency", "Automate retraining"],
+      "typical_tools": ["Python", "PyTorch", "Docker", "MLflow", "Kubernetes"],
+      "project_ideas": ["Package a model behind a FastAPI service with tests and a container", "Add drift monitoring to a deployed model"],
+      "interview_topics": ["How do you version a model and its data?", "What breaks first in production?", "How do you test a model service?"],
+      "related_concepts": ["Gradient descent", "Model evaluation", "Deployment"],
+      "skills": [["python", 1.0, 4], ["machine-learning", 1.0, 4], ["deep-learning", 0.9, 3], ["pytorch", 0.8, 3], ["mlops", 0.9, 3], ["docker", 0.7, 3], ["rest-api", 0.7, 3], ["statistics", 0.7, 3], ["testing", 0.6, 3], ["linux", 0.5, 2]]
+    },
+    {
+      "slug": "software-developer", "title": "Software Developer",
+      "description": "Builds and maintains software features: reads requirements, writes tested code and ships changes safely.",
+      "responsibilities": ["Implement features", "Write and run tests", "Review code", "Debug production issues"],
+      "typical_tools": ["Git", "Python or Java", "Docker", "SQL"],
+      "project_ideas": ["Ship a small full stack application with tests", "Fix a bug in an open source project and document the pull request"],
+      "interview_topics": ["Walk through a data structure choice you made", "How do you debug a failing test?", "Explain a time you reviewed code"],
+      "related_concepts": ["Recursion", "Complexity", "Testing", "Version control"],
+      "skills": [["python", 1.0, 3], ["data-structures", 0.9, 3], ["algorithms", 0.8, 3], ["git", 0.8, 3], ["testing", 0.8, 3], ["sql", 0.6, 2], ["oop", 0.7, 3], ["linux", 0.5, 2], ["communication", 0.5, 2]]
+    },
+    {
+      "slug": "frontend-developer", "title": "Frontend Developer",
+      "description": "Builds accessible, responsive interfaces and connects them to APIs.",
+      "responsibilities": ["Build components and pages", "Handle state and data fetching", "Ensure accessibility and responsiveness", "Optimise rendering"],
+      "typical_tools": ["React", "TypeScript", "CSS", "Vite"],
+      "project_ideas": ["Build an accessible dashboard with keyboard navigation", "Rebuild a page and measure the accessibility and performance improvement"],
+      "interview_topics": ["Explain the event loop", "How would you make this form accessible?", "How do you decide component boundaries?"],
+      "related_concepts": ["DOM", "HTTP", "State management"],
+      "skills": [["javascript", 1.0, 4], ["react", 1.0, 4], ["html-css", 1.0, 4], ["typescript", 0.8, 3], ["accessibility", 0.7, 3], ["rest-api", 0.7, 3], ["git", 0.6, 3], ["testing", 0.5, 2], ["communication", 0.4, 2]]
+    },
+    {
+      "slug": "backend-developer", "title": "Backend Developer",
+      "description": "Designs APIs, data models and services that stay correct under load and failure.",
+      "responsibilities": ["Design REST APIs", "Model data", "Handle authentication and validation", "Write tests and monitor services"],
+      "typical_tools": ["Python", "FastAPI", "PostgreSQL", "Docker", "Redis"],
+      "project_ideas": ["Build an API with authentication, validation and integration tests", "Add rate limiting and caching to an existing service"],
+      "interview_topics": ["How do you design pagination?", "Where do you enforce authorisation?", "Explain an idempotent endpoint you built"],
+      "related_concepts": ["Relational model", "Transactions", "HTTP"],
+      "skills": [["python", 1.0, 4], ["rest-api", 1.0, 4], ["database-design", 0.8, 3], ["sql", 0.8, 3], ["fastapi", 0.7, 3], ["testing", 0.7, 3], ["docker", 0.5, 2], ["security-fundamentals", 0.6, 3], ["system-design", 0.6, 3], ["git", 0.6, 3]]
+    },
+    {
+      "slug": "full-stack-developer", "title": "Full Stack Developer",
+      "description": "Owns a feature end to end: interface, API, data and deployment.",
+      "responsibilities": ["Build UI and API together", "Own data flow and state", "Deploy and monitor a small service"],
+      "typical_tools": ["React", "TypeScript", "FastAPI", "PostgreSQL", "Docker"],
+      "project_ideas": ["Ship a deployed application with authentication and tests", "Add a reporting view backed by a real aggregation query"],
+      "interview_topics": ["How does a request reach your database?", "Describe a feature you shipped end to end", "How do you keep the UI and API consistent?"],
+      "related_concepts": ["Client server", "Transactions", "State"],
+      "skills": [["javascript", 0.9, 3], ["react", 0.9, 3], ["python", 0.8, 3], ["rest-api", 0.9, 3], ["sql", 0.7, 3], ["fastapi", 0.6, 3], ["html-css", 0.7, 3], ["git", 0.7, 3], ["docker", 0.5, 2], ["testing", 0.6, 3]]
+    },
+    {
+      "slug": "data-engineer", "title": "Data Engineer",
+      "description": "Builds reliable pipelines and warehouses so analysts and models have trustworthy data.",
+      "responsibilities": ["Build and schedule pipelines", "Model warehouse tables", "Add data quality checks", "Control cost and latency"],
+      "typical_tools": ["SQL", "Python", "Airflow", "Spark", "PostgreSQL"],
+      "project_ideas": ["Build an incremental pipeline with data quality tests", "Move a slow query to a modelled warehouse table and measure the gain"],
+      "interview_topics": ["How do you make a pipeline idempotent?", "Explain batch versus streaming", "How do you detect late arriving data?"],
+      "related_concepts": ["Normalisation", "Partitioning", "ETL"],
+      "skills": [["sql", 1.0, 4], ["python", 1.0, 4], ["etl", 1.0, 4], ["database-design", 0.8, 3], ["airflow", 0.7, 3], ["spark", 0.6, 2], ["postgresql", 0.6, 3], ["docker", 0.5, 2], ["data-quality", 0.5, 3]]
+    },
+    {
+      "slug": "cloud-engineer", "title": "Cloud Engineer",
+      "description": "Builds and operates cloud infrastructure with automation, least privilege and cost control.",
+      "responsibilities": ["Provision cloud resources as code", "Configure networks and identity", "Set up monitoring", "Control cost"],
+      "typical_tools": ["AWS", "Terraform", "Linux", "Docker"],
+      "project_ideas": ["Deploy a small service with Terraform and document the network", "Add budget alerts and least privilege policies"],
+      "interview_topics": ["Explain a VPC to a new engineer", "How do you keep secrets out of Terraform state?", "How do you investigate a cost spike?"],
+      "related_concepts": ["Networking", "Virtualisation", "Access control"],
+      "skills": [["cloud-aws", 1.0, 4], ["terraform", 0.9, 3], ["linux", 0.9, 4], ["networking", 0.8, 3], ["docker", 0.7, 3], ["ci-cd", 0.6, 3], ["security-fundamentals", 0.7, 3], ["monitoring", 0.6, 3], ["python", 0.6, 2]]
+    },
+    {
+      "slug": "devops-engineer", "title": "DevOps Engineer",
+      "description": "Automates delivery and operations: pipelines, containers, observability and incident response.",
+      "responsibilities": ["Build CI/CD pipelines", "Run container platforms", "Instrument services", "Improve reliability"],
+      "typical_tools": ["Docker", "Kubernetes", "GitHub Actions", "Prometheus", "Terraform"],
+      "project_ideas": ["Create a pipeline that tests, builds and deploys a service", "Add metrics and alerts with a runbook"],
+      "interview_topics": ["What makes a pipeline safe?", "Explain liveness and readiness probes", "Walk through an incident you handled"],
+      "related_concepts": ["Processes", "Networking", "Virtualisation"],
+      "skills": [["linux", 1.0, 4], ["docker", 1.0, 4], ["kubernetes", 0.8, 3], ["ci-cd", 1.0, 4], ["git", 0.8, 3], ["monitoring", 0.8, 3], ["cloud-aws", 0.7, 3], ["terraform", 0.6, 3], ["python", 0.5, 2]]
+    },
+    {
+      "slug": "cybersecurity-analyst", "title": "Cybersecurity Analyst",
+      "description": "Finds, triages and responds to security issues, and helps teams build safer systems.",
+      "responsibilities": ["Review alerts and logs", "Run vulnerability checks", "Support incident response", "Write security guidance"],
+      "typical_tools": ["SIEM", "Linux", "Burp Suite", "Nmap"],
+      "project_ideas": ["Test an intentionally vulnerable application and write a clear report", "Build a detection rule for one attack pattern"],
+      "interview_topics": ["Walk through triaging a suspicious login", "Explain the difference between authentication and authorisation", "What is a common injection risk?"],
+      "related_concepts": ["Cryptography", "Networking", "Access control"],
+      "skills": [["security-fundamentals", 1.0, 4], ["incident-response", 0.8, 3], ["siem", 0.8, 3], ["networking", 0.8, 3], ["linux", 0.7, 3], ["threat-modeling", 0.7, 3], ["communication", 0.6, 3], ["python", 0.5, 2]]
+    },
+    {
+      "slug": "qa-engineer", "title": "Software Testing and QA Engineer",
+      "description": "Designs tests and automation that catch defects before users do.",
+      "responsibilities": ["Write test plans and cases", "Automate regression tests", "Report and verify defects", "Improve release confidence"],
+      "typical_tools": ["pytest", "Playwright", "Postman", "Jira"],
+      "project_ideas": ["Automate a critical user journey with Playwright and CI", "Build a test plan with risk-based prioritisation"],
+      "interview_topics": ["How do you decide what to automate?", "What makes a good bug report?", "Explain boundary value testing"],
+      "related_concepts": ["Equivalence classes", "Test coverage", "Regression"],
+      "skills": [["testing", 1.0, 4], ["test-automation", 0.9, 3], ["pytest", 0.8, 3], ["python", 0.6, 3], ["rest-api", 0.6, 3], ["communication", 0.6, 3], ["problem-solving", 0.7, 3], ["ci-cd", 0.5, 2]]
+    },
+    {
+      "slug": "ui-ux-designer", "title": "UI/UX Designer",
+      "description": "Designs usable, accessible product experiences from research to prototype and design system.",
+      "responsibilities": ["Run user research", "Design flows and wireframes", "Build interactive prototypes", "Maintain design system components"],
+      "typical_tools": ["Figma", "Maze", "HTML/CSS"],
+      "project_ideas": ["Redesign a campus tool after five usability tests and report the change", "Create an accessible component library"],
+      "interview_topics": ["Walk through a design decision backed by research", "How do you test a prototype?", "How do you work with engineers on handoff?"],
+      "related_concepts": ["Human computer interaction", "Information architecture", "Colour theory"],
+      "skills": [["figma", 1.0, 4], ["ux-research", 0.9, 3], ["wireframing", 0.9, 3], ["accessibility", 0.8, 3], ["html-css", 0.6, 3], ["communication", 0.7, 3], ["problem-solving", 0.6, 3]]
+    }
+  ]
+}

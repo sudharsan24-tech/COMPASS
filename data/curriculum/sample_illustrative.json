@@ -1,0 +1,170 @@
+[
+  {
+    "department_code": "CSE",
+    "regulation": "illustrative-2025",
+    "semester": 3,
+    "code": "CS301",
+    "title": "Data Structures",
+    "credits": 4,
+    "verification_status": "unverified",
+    "description": "Illustrative subject structure for demonstration. This is NOT the official Anna University syllabus. Use the faculty upload flow to ingest the official regulation document.",
+    "learning_outcomes": [
+      "Choose an appropriate data structure for a stated operation mix",
+      "Analyse the time and space complexity of common operations",
+      "Implement core structures and use them to solve problems"
+    ],
+    "units": [
+      {
+        "number": 1, "title": "Linear Structures", "hours": 9,
+        "concepts": [
+          {"name": "Arrays and dynamic arrays", "description": "Contiguous storage, indexing, amortised growth of dynamic arrays.", "outcome": "Explain the cost of inserting at the front of a dynamic array.", "industry_note": "Used in buffer design, columnar storage and request batching."},
+          {"name": "Linked lists", "description": "Nodes with references; singly and doubly linked variants.", "outcome": "Compare linked lists with arrays for insertion and traversal."},
+          {"name": "Stacks", "description": "Last in first out structure with push and pop.", "outcome": "Use a stack to evaluate a postfix expression.", "industry_note": "Used in expression parsing, undo history and call stacks."},
+          {"name": "Queues and deques", "description": "First in first out structures, circular buffers and deques.", "outcome": "Implement a queue with two stacks and analyse the cost."}
+        ]
+      },
+      {
+        "number": 2, "title": "Trees and Heaps", "hours": 9,
+        "concepts": [
+          {"name": "Binary search trees", "description": "Ordered binary trees with logarithmic search when balanced.", "outcome": "Trace insertion and deletion in a binary search tree."},
+          {"name": "Tree traversals", "description": "Pre-order, in-order, post-order and level-order traversal.", "outcome": "Produce the in-order sequence of a tree."},
+          {"name": "Heaps and priority queues", "description": "Complete binary trees that support extract-min in logarithmic time.", "outcome": "Build a heap from an array in linear time.", "industry_note": "Schedulers, timers and top-k queries use heaps."},
+          {"name": "Balanced trees", "description": "AVL and red-black rotations that bound height.", "outcome": "Explain why rotation keeps a tree balanced."}
+        ]
+      },
+      {
+        "number": 3, "title": "Hashing and Graphs", "hours": 9,
+        "concepts": [
+          {"name": "Hash tables", "description": "Key to index mapping, collision resolution and load factor.", "outcome": "Compare chaining with open addressing.", "industry_note": "Caches, symbol tables and deduplication rely on hashing."},
+          {"name": "Graph representations", "description": "Adjacency list and matrix, directed and weighted graphs.", "outcome": "Choose a representation for a sparse graph."},
+          {"name": "Graph traversal", "description": "Breadth first and depth first search with visited sets.", "outcome": "Find connected components with BFS."},
+          {"name": "Shortest paths", "description": "Dijkstra and Bellman-Ford with their assumptions.", "outcome": "Explain why Dijkstra needs non-negative weights.", "industry_note": "Routing, logistics and network systems use shortest path algorithms."}
+        ]
+      },
+      {
+        "number": 4, "title": "Sorting and Algorithm Analysis", "hours": 9,
+        "concepts": [
+          {"name": "Comparison sorting", "description": "Merge sort, quicksort and their best and worst cases.", "outcome": "Derive the worst case of quicksort."},
+          {"name": "Asymptotic analysis", "description": "Big-O, Big-Theta and recurrence relations.", "outcome": "Classify an algorithm by its growth rate."},
+          {"name": "Divide and conquer", "description": "Recursive decomposition with a combine step.", "outcome": "Write the recurrence for merge sort."},
+          {"name": "Greedy and dynamic programming", "description": "Optimal substructure and overlapping subproblems.", "outcome": "Choose between greedy and dynamic programming for a problem."}
+        ]
+      }
+    ]
+  },
+  {
+    "department_code": "CSE",
+    "regulation": "illustrative-2025",
+    "semester": 3,
+    "code": "CS302",
+    "title": "Database Management Systems",
+    "credits": 4,
+    "verification_status": "unverified",
+    "description": "Illustrative subject structure for demonstration. This is NOT the official Anna University syllabus.",
+    "learning_outcomes": [
+      "Model a domain as normalised relations",
+      "Write correct SQL for multi-table analysis",
+      "Explain transactions and indexing trade-offs"
+    ],
+    "units": [
+      {
+        "number": 1, "title": "Relational Model", "hours": 9,
+        "concepts": [
+          {"name": "Relational model and keys", "description": "Relations, tuples, candidate keys and foreign keys.", "outcome": "Identify candidate keys for a schema.", "industry_note": "Every production data model starts with keys and constraints."},
+          {"name": "Entity relationship modelling", "description": "Entities, relationships, cardinality and participation.", "outcome": "Draw an ER diagram for a library."},
+          {"name": "Relational algebra", "description": "Selection, projection, join and set operations.", "outcome": "Express a query in relational algebra."},
+          {"name": "Normalisation", "description": "Functional dependencies, 1NF to 3NF and BCNF.", "outcome": "Normalise a relation to third normal form."}
+        ]
+      },
+      {
+        "number": 2, "title": "SQL", "hours": 9,
+        "concepts": [
+          {"name": "SQL joins", "description": "Inner, left, right and full joins with NULL semantics.", "outcome": "Write a query that keeps unmatched rows.", "industry_note": "Analysts write joins daily against transactional and warehouse data."},
+          {"name": "Aggregation and grouping", "description": "GROUP BY, HAVING and aggregate functions.", "outcome": "Produce per-month totals and filter groups."},
+          {"name": "Subqueries and CTEs", "description": "Correlated subqueries and common table expressions.", "outcome": "Rewrite a nested query with a CTE."},
+          {"name": "Window functions", "description": "Ranking and running totals over partitions.", "outcome": "Compute a running total per customer."}
+        ]
+      },
+      {
+        "number": 3, "title": "Transactions and Indexing", "hours": 9,
+        "concepts": [
+          {"name": "ACID properties", "description": "Atomicity, consistency, isolation and durability.", "outcome": "Explain a rollback after a failed transfer."},
+          {"name": "Isolation levels", "description": "Read committed, repeatable read and serialisable anomaly trade-offs.", "outcome": "Choose an isolation level for a booking system."},
+          {"name": "Indexes and query plans", "description": "B-tree indexes, covering indexes and plan reading.", "outcome": "Explain why an index is not used on a leading-wildcard search.", "industry_note": "Slow query diagnosis is a common backend interview topic."},
+          {"name": "Locking and deadlocks", "description": "Row locks, lock ordering and deadlock detection.", "outcome": "Describe how to avoid a deadlock in two concurrent updates."}
+        ]
+      },
+      {
+        "number": 4, "title": "Storage and Modern Data", "hours": 9,
+        "concepts": [
+          {"name": "Storage engines", "description": "Heap, clustered and log structured storage.", "outcome": "Compare read and write costs of two engines."},
+          {"name": "NoSQL models", "description": "Document, key value and wide column stores.", "outcome": "Select a store for a session cache."},
+          {"name": "Vector similarity search", "description": "Embeddings, cosine distance and approximate indexes.", "outcome": "Explain when a vector index replaces exact search.", "industry_note": "Retrieval systems for AI features use vector search."},
+          {"name": "Data warehousing basics", "description": "Star schema, facts and dimensions.", "outcome": "Design a small star schema for sales."}
+        ]
+      }
+    ]
+  },
+  {
+    "department_code": "CSE",
+    "regulation": "illustrative-2025",
+    "semester": 4,
+    "code": "CS401",
+    "title": "Operating Systems",
+    "credits": 3,
+    "verification_status": "unverified",
+    "description": "Illustrative subject structure for demonstration. This is NOT the official Anna University syllabus.",
+    "learning_outcomes": ["Explain process and memory management", "Reason about concurrency", "Describe file systems"],
+    "units": [
+      {
+        "number": 1, "title": "Processes and Threads", "hours": 9,
+        "concepts": [
+          {"name": "Process lifecycle", "description": "Creation, states and context switching.", "outcome": "Draw the process state diagram."},
+          {"name": "Scheduling algorithms", "description": "FCFS, shortest job first, priority and round robin.", "outcome": "Compute average waiting time for round robin.", "industry_note": "Container and job schedulers apply the same ideas."},
+          {"name": "Threads and concurrency", "description": "Shared memory, races and synchronisation primitives.", "outcome": "Identify a race condition in code."},
+          {"name": "Deadlock", "description": "Coffman conditions, prevention and avoidance.", "outcome": "Apply a lock ordering rule to prevent deadlock."}
+        ]
+      },
+      {
+        "number": 2, "title": "Memory and Files", "hours": 9,
+        "concepts": [
+          {"name": "Virtual memory and paging", "description": "Page tables, translation and page faults.", "outcome": "Explain a page fault to a junior developer."},
+          {"name": "Page replacement", "description": "FIFO, LRU and working set behaviour.", "outcome": "Compare LRU and FIFO on a reference string.", "industry_note": "Cache eviction policies mirror page replacement."},
+          {"name": "File systems", "description": "Inodes, directories and journaling.", "outcome": "Describe what happens when a file is renamed."},
+          {"name": "Input and output", "description": "Buffering, interrupts and device drivers.", "outcome": "Explain why buffered writes are faster."}
+        ]
+      }
+    ]
+  },
+  {
+    "department_code": "AI-DS",
+    "regulation": "illustrative-2025",
+    "semester": 5,
+    "code": "AD501",
+    "title": "Introduction to Machine Learning",
+    "credits": 4,
+    "verification_status": "unverified",
+    "description": "Illustrative subject structure for the Artificial Intelligence and Data Science department. This is NOT the official Anna University syllabus.",
+    "learning_outcomes": ["Train and validate a model", "Select metrics that match the problem", "Explain model limitations"],
+    "units": [
+      {
+        "number": 1, "title": "Supervised Learning", "hours": 9,
+        "concepts": [
+          {"name": "Linear and logistic regression", "description": "Least squares, log loss and decision boundaries.", "outcome": "Derive the logistic loss for one example."},
+          {"name": "Train, validation and test splits", "description": "Leakage, stratification and cross validation.", "outcome": "Design a split for an imbalanced dataset."},
+          {"name": "Overfitting and regularisation", "description": "Bias variance trade-off and L1 and L2 penalties.", "outcome": "Diagnose overfitting from learning curves."},
+          {"name": "Evaluation metrics", "description": "Precision, recall, F1 and ROC AUC.", "outcome": "Choose a metric for fraud detection.", "industry_note": "Metric choice decides which model reaches production."}
+        ]
+      },
+      {
+        "number": 2, "title": "Text and Embeddings", "hours": 9,
+        "concepts": [
+          {"name": "Tokenisation and text cleaning", "description": "Normalisation, stop words and subword tokens.", "outcome": "Explain why subword tokenisation helps rare words."},
+          {"name": "Sentence embeddings", "description": "Vector representations and cosine similarity.", "outcome": "Compute the similarity of two short sentences.", "industry_note": "Embeddings power search, matching and retrieval."},
+          {"name": "Retrieval augmented generation", "description": "Chunking, retrieval and grounded generation with citations.", "outcome": "List three failure modes of a retrieval pipeline."},
+          {"name": "Model evaluation for text", "description": "Grounding, citation correctness and refusal behaviour.", "outcome": "Design an evaluation set for a question answering feature."}
+        ]
+      }
+    ]
+  }
+]

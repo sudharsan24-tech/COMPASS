@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment and secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Data and models
+data/compass.db
+data/compass.db-*
+data/*.sqlite3
+data/uploads/
+data/evaluation/results/
+models/
+reference/
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Logs and temp
+*.log
+logs/
+tmp/
+.DS_Store
+Thumbs.db
