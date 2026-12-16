@@ -4,10 +4,13 @@ COMPASS — Student Industry Roadmap, by Team Forward Praxis.
 
 COMPASS contains original source code. It does not include copied source or
 assets from the reference repositories in `reference/`, except the MIT-licensed
-Lumen template, whose particle-globe shatter/landmask and glass-ring shader
-ideas were adapted with attribution under its MIT licence. Other repositories
-were read for architectural understanding. This file records the licenses of
-reference material and of the runtime dependencies.
+Lumen template, whose original 3D scene is integrated in
+`frontend/src/components/LumenScene.tsx`, and the MIT-licensed Particle
+Manipulator, whose particle engine is integrated in
+`frontend/src/components/ParticlePreloader.tsx`. Both are used with attribution
+under their MIT licences. Other repositories were read for architectural
+understanding. This file records the licenses of reference material and of the
+runtime dependencies.
 
 ## Reference repositories consulted
 
@@ -24,7 +27,60 @@ reference material and of the runtime dependencies.
 | divyashishsingh211-max/careergraph-ai | No license file | Architecture study only. |
 | R51052/internship-guidance-agent | No license file | Architecture study only. |
 | kratos0718/pathforge | No license file | Architecture study only. |
-| MiddleSugar7000/lumen-saas-landing-page-template (`reference/lumen/lumen-saas-landing-page-template`, by Vantle) | MIT (c) 2026 MiddleSugar7000 | Design reference for the COMPASS V2 light theme: floating pill nav, serif-italic display type, telemetry strip, specular pill buttons. The interactive globe's particle landmask, fresnel glass ring and PMREM studio environment are adapted (light palette, new shaders, pointer drag/click semantics) from `js/scene.js`. MIT notice retained here. No Lumen branding, copy, fonts-as-assets, or imagery are used. |
+| MiddleSugar7000/lumen-saas-landing-page-template (`reference/lumen/lumen-saas-landing-page-template`, by Vantle) | MIT (c) 2026 MiddleSugar7000 | Design reference for floating pill nav, serif-italic display type, telemetry strip and pill buttons. The original Lumen 3D scene from `js/scene.js` (liquid chrome core with simplex-noise displacement, glass halo ring shader, chrome orbits and beads, 11,000-point halo/globe/fabric particle field, six-softbox PMREM environment, bloom post-processing, adaptive quality and pointer-driven motion) is integrated into `frontend/src/components/LumenScene.tsx` and uses the original dark backdrop `#07080b` and ember accent `#ff6a2b`. Only the container sizing and pointer-coordinate mapping were adapted. MIT notice below. No Lumen branding, copy, fonts-as-assets or imagery are used. |
+| kvik0802/particle-manipulator (`reference/particle-manipulator`, by Naini Vivekanand) | MIT (c) 2026 Naini Vivekanand | Cinematic 3D particle preloader. The original engine from `frontend/index.html` is integrated into `frontend/src/components/ParticlePreloader.tsx`: 150,000-point (80,000 on compact/touch) single-draw-call `THREE.Points`, cloud/sphere/text geometry generators, GLSL particle and background shaders, spring morph with per-particle delays, canvas pixel text sampling, view-plane raycast cursor repulsion, click burst, auto-rotation, adaptive quality and its 2–3 phase timing structure. Presentation is adapted to the COMPASS 50:40:10 palette and white stage: premultiplied alpha blending replaces additive blending, starfield/bloom/motion trails are omitted, colours are indigo/ember/teal for the sphere and near-black for the wordmark, and an exit dispersion, reduced-motion fallback and resource cleanup are added. MIT notice below. |
+
+Lumen template MIT licence text (retained as required):
+
+```
+MIT License
+
+Copyright (c) 2026 MiddleSugar7000 (https://middlesugar7000.xyz)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+Particle Manipulator MIT licence text (retained as required):
+
+```
+MIT License
+
+Copyright (c) 2026 Naini Vivekanand
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 Full audit: `docs/REFERENCE_AUDIT.md`.
 

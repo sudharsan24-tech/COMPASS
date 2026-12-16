@@ -287,6 +287,17 @@ function QualityController({
   return null;
 }
 
+/** Signals the global page transition once the first Studio scene frame renders. */
+function StudioReadySignal() {
+  const fired = useRef(false);
+  useFrame(() => {
+    if (fired.current) return;
+    fired.current = true;
+    window.dispatchEvent(new Event("compass:destination-ready"));
+  });
+  return null;
+}
+
 function dprBounds(quality: QualityMode): { min: number; max: number } {
   const cssHeight = Math.max(1, window.innerHeight);
   if (quality === "ultra") {
@@ -454,6 +465,7 @@ export default function Studio() {
           </Suspense>
           <CameraRig selected={selected} registry={registry} onMotion={handleMotion} />
           <QualityController quality={quality} continuous={frameloop === "always"} onStats={handleStats} />
+          <StudioReadySignal />
         </Canvas>
       )}
 

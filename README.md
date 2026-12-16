@@ -17,7 +17,8 @@ Built by **Team Forward Praxis**.
 | Authentication with student / faculty / placement officer roles | Tested | 14 API tests, role 403 checks |
 | Curriculum structure (institution → department → regulation → semester → subject → unit → concept) | Tested | smoke, catalog API |
 | AI study companion (local Qwen3 through Ollama, RAG over the knowledge base) | Tested | 6/6 RAG cases, 9-30 s latency |
-| Concept assessments, competency evidence with provenance and confidence | Tested | score 48.5, skill awarded, readiness 38.7 → 39.4 |
+| Evidence records (projects, GitHub links, faculty rubric reviews), provenance and confidence | Tested | ready evidence, self-reports capped, 37 tests |
+| Dedicated concept assessments | Removed in V2 | historical tables/rows kept read-only; `/assessments*` returns 404; evidence records replace them |
 | Skill profile with evidence levels and recency | Tested | self-report capped, weak-evidence note |
 | Career role readiness with explainable weighted skill coverage | Tested | per-skill classification in the API |
 | Skill-gap analysis and prerequisite-aware roadmap graph | Tested | gap priority and cycle tests |
@@ -27,7 +28,8 @@ Built by **Team Forward Praxis**.
 | DOCX export | Implemented | route present, not exercised |
 | Interview practice with rubric evaluation | Implemented | routes and rubric tests; full session not run |
 | Student analytics, faculty aggregate analytics | Tested | cohort 6, suppression flag |
-| COMPASS Studio 3D workspace connected to the same data | Tested | 144 fps, panel opens with live data |
+| COMPASS Studio 3D workspace entered from the interactive globe, connected to the same data | Tested | globe entry, station panels with live data, High mode 2880×1800 buffer at 1440×900 |
+| Light, Lumen-inspired design language (landing, shell, dashboard) | Implemented | landing + dashboard checked in Chromium; see `docs/V2_REFINEMENT_REPORT.md` |
 | PostgreSQL + pgvector | Blocked | migration written, never executed |
 
 Detailed status and known limits: `docs/FEATURE_MATRIX.md` and
@@ -121,12 +123,13 @@ Open `http://127.0.0.1:5173`. API docs: `http://127.0.0.1:8000/docs`.
 ### 6. Tests
 
 ```bash
-# unit and API tests (34)
-.venv/Scripts/python.exe -m pytest backend/tests -q
+# unit and API tests (37); disable the in-process scheduler so it does not
+# hold the SQLite file during the run
+RUN_SCHEDULER_IN_API=false .venv/Scripts/python.exe -m pytest backend/tests -q
 
 # live checks; the API must be running on 127.0.0.1:8000
-.venv/Scripts/python.exe scripts/smoke.py          # 15 API checks
-.venv/Scripts/python.exe scripts/journey_check.py  # assessment -> evidence -> resume -> PDF
+.venv/Scripts/python.exe scripts/smoke.py          # 16 API checks
+.venv/Scripts/python.exe scripts/journey_check.py  # evidence/project -> resume -> PDF, retired assessments = 404
 .venv/Scripts/python.exe scripts/eval_rag.py       # 6 RAG cases (needs Ollama)
 
 # frontend
@@ -150,7 +153,8 @@ COMPASS/
 
 ## Documentation
 
-- `docs/REFERENCE_AUDIT.md` — audit of every reference repository
+- `docs/V2_REFINEMENT_REPORT.md` — V2 redesign report (reference, changes, verification, limits)
+- `docs/REFERENCE_AUDIT.md` — audit of every reference repository (including Lumen)
 - `docs/ARCHITECTURE.md` — system design and deliberate deviations
 - `docs/DATABASE_SCHEMA.md` — 47 tables and relationships
 - `docs/ALGORITHMS.md` — every algorithm with inputs, outputs and limits

@@ -61,11 +61,11 @@ export default function Faculty() {
               <div style={{ height: 260 }} aria-hidden="true">
                 <ResponsiveContainer>
                   <BarChart data={skillChart} margin={{ left: -18, right: 8 }}>
-                    <CartesianGrid stroke="#eef1fb" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#5b6480" }} interval={0} angle={-18} textAnchor="end" height={54} axisLine={false} tickLine={false} />
-                    <YAxis domain={[0, 4]} tick={{ fontSize: 11, fill: "#5b6480" }} axisLine={false} tickLine={false} />
+                    <CartesianGrid stroke="#e2e8f0" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#4b5563" }} interval={0} angle={-18} textAnchor="end" height={54} axisLine={false} tickLine={false} />
+                    <YAxis domain={[0, 4]} tick={{ fontSize: 11, fill: "#4b5563" }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} />
-                    <Bar dataKey="level" fill="#635BFF" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="level" fill="#635bff" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

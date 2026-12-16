@@ -3,8 +3,8 @@
 Statuses: **Tested** (exercised end-to-end with a recorded result), **Implemented** (code
 complete, not exercised in this session), **Partial**, **Blocked**, **Deferred**.
 
-"Tested" means the API returned the expected data in `scripts/smoke.py` (15 checks),
-`scripts/journey_check.py` (9 steps) or `backend/tests` (34 tests). A page that renders is
+"Tested" means the API returned the expected data in `scripts/smoke.py` (16 checks),
+`scripts/journey_check.py` (11 steps) or `backend/tests` (37 tests). A page that renders is
 not by itself evidence that a feature works.
 
 ## Student
@@ -17,8 +17,8 @@ not by itself evidence that a feature works.
 | S4 | Concept page with industry skills and resources | S | `ConceptView.tsx` | `GET /concepts/{id}` | `concept_skills`, `learning_resources` | **Tested** (smoke) |
 | S5 | AI tutor with RAG and citations | S | `Tutor.tsx` | `POST /tutor/chat`, `ai/tutor.py`, `rag/*` | `knowledge_chunks`, `ai_messages` | **Tested** (3 calls, grounded, 0 reasoning leaks) |
 | S6 | Tutor from Studio | S | `Studio.tsx` workstation | same endpoint | same | **Tested** (panel opens, same data) |
-| S7 | Concept assessments (MCQ + short answer) | S | `Assess.tsx` | `POST /assessments/{id}/submit` | `assessments`, `attempts` | **Tested** (score 48.5, skill awarded) |
-| S8 | Model-generated practice assessments | S | `Assess.tsx` | `POST /assessments/generate` | `assessments` (`validated=false`) | **Implemented** |
+| S7 | Concept assessments (MCQ + short answer, generated practice) | S | — | — | historical `assessments`, `assessment_questions`, `assessment_attempts` (read-only) | **Removed in V2** (routes return 404; tables and rows kept for history; `test_retired_assessment_routes_are_gone`) |
+| S7b | Interactive globe as Studio entry | S | `Globe.tsx`, `Login.tsx`, `Dashboard.tsx` | — | — | **Implemented** (click/Enter gated by sign-in) |
 | S9 | Coding exercises with isolated execution | S | — | — | — | **Blocked** (no sandbox; execution disabled by design) |
 | S10 | Project submission + faculty rubric review | S/F | `Skills.tsx`, `FacultyReviews.tsx` | `POST /projects`, `/projects/{id}/review` | `project_submissions` | **Implemented** |
 | S11 | GitHub repository evidence | S | `Profile.tsx` link field | `POST /projects` (URL stored, not fetched) | `project_submissions` | **Partial** (no GitHub API call; stars/commits deliberately not scored) |

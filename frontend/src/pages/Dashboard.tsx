@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import Globe from "../components/Globe";
+import LumenScene from "../components/LumenScene";
 import { Badge, Card, Empty, ErrorNote, Progress, Skeleton, Stat, STATUS_TONE, formatDate, useApiGet } from "../components/ui";
 import type { Dashboard as DashboardData } from "../types";
 
@@ -11,7 +10,7 @@ function Ring({ value }: { value: number }) {
   const offset = circumference - (Math.max(0, Math.min(100, value)) / 100) * circumference;
   return (
     <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label={`Readiness ${Math.round(value)} percent`}>
-      <circle cx="66" cy="66" r={radius} fill="none" stroke="#e3e9f3" strokeWidth="10" />
+      <circle cx="66" cy="66" r={radius} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="10" />
       <circle
         cx="66"
         cy="66"
@@ -26,12 +25,12 @@ function Ring({ value }: { value: number }) {
       />
       <defs>
         <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#635BFF" />
-          <stop offset="100%" stopColor="#14B8A6" />
+          <stop offset="0%" stopColor="#FF6A2B" />
+          <stop offset="100%" stopColor="#FFFFFF" />
         </linearGradient>
       </defs>
-      <text x="66" y="64" textAnchor="middle" fill="#14213D" fontSize="30" fontWeight="800">{Math.round(value)}</text>
-      <text x="66" y="84" textAnchor="middle" fill="#526078" fontSize="10" letterSpacing="1.4">READINESS</text>
+      <text x="66" y="64" textAnchor="middle" fill="#FFFFFF" fontSize="30" fontWeight="800">{Math.round(value)}</text>
+      <text x="66" y="84" textAnchor="middle" fill="rgba(255,255,255,0.72)" fontSize="10" letterSpacing="1.4">READINESS</text>
     </svg>
   );
 }
@@ -39,14 +38,6 @@ function Ring({ value }: { value: number }) {
 export default function Dashboard() {
   const { data, error, loading } = useApiGet<DashboardData>("/students/me/dashboard");
   const navigate = useNavigate();
-  const [entering, setEntering] = useState(false);
-
-  useEffect(() => {
-    if (!entering) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(() => navigate("/studio"), reduced ? 80 : 640);
-    return () => window.clearTimeout(timer);
-  }, [entering, navigate]);
 
   if (loading) {
     return (
@@ -64,12 +55,6 @@ export default function Dashboard() {
 
   return (
     <div className="stack" style={{ gap: "var(--space-5)" }}>
-      {entering && (
-        <div className="studio-portal" role="status" aria-live="assertive">
-          <span>Entering your workspace</span>
-        </div>
-      )}
-
       <section className="route-hero" aria-label="Your route">
         <div className="route-hero-copy">
           <div className="eyebrow">Semester {data.student.semester} · {data.student.department ?? "Department not set"}</div>
@@ -82,15 +67,15 @@ export default function Dashboard() {
               : "Choose a target role to see readiness, gaps and a roadmap."}
           </p>
           <div className="row" style={{ marginTop: 18 }}>
-            <Link to="/roadmap" className="btn btn-primary">Open roadmap</Link>
-            <Link to="/tutor" className="btn btn-ghost">Ask the study companion</Link>
+            <Link to="/roadmap" className="btn btn-hero-primary">Open roadmap</Link>
+            <Link to="/tutor" className="btn btn-hero-ghost">Ask the study companion</Link>
           </div>
           {readiness && (
             <div className="row" style={{ marginTop: 22, gap: 16 }}>
               <Ring value={readiness.readiness} />
               <div style={{ maxWidth: 240 }}>
                 <div className="stat-label">Career readiness</div>
-                <div style={{ fontSize: "var(--text-sm)", color: "var(--ink-2)", marginTop: 4 }}>
+                <div style={{ fontSize: "var(--text-sm)", color: "rgba(255,255,255,0.8)", marginTop: 4 }}>
                   Weighted coverage of {readiness.skills.length} required competencies for {readiness.role_title}.
                 </div>
               </div>
@@ -98,11 +83,9 @@ export default function Dashboard() {
           )}
         </div>
         <div className="route-hero-visual">
-          <Globe
-            caption="Enter COMPASS Studio"
-            hint="Step into your 3D workspace"
-            ariaLabel="Interactive globe. Drag to rotate, or press Enter to open COMPASS Studio."
-            onEnter={() => setEntering(true)}
+          <LumenScene
+            onActivate={() => navigate("/studio")}
+            ariaLabel="Lumen 3D model, the entry to COMPASS Studio. Move the cursor over it to stir it. Press Enter or select it to open COMPASS Studio."
           />
         </div>
       </section>
@@ -177,11 +160,11 @@ export default function Dashboard() {
             <div style={{ height: 200 }} aria-hidden="true">
               <ResponsiveContainer>
                 <LineChart data={data.progress} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
-                  <CartesianGrid stroke="#e8eef7" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#526078" }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#526078" }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e1e7f0", fontSize: 12 }} />
-                  <Line type="monotone" dataKey="evidence" stroke="#635BFF" strokeWidth={2.5} dot={{ r: 3, fill: "#635BFF" }} />
+                  <CartesianGrid stroke="#e2e8f0" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#4b5563" }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#4b5563" }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0", fontSize: 12 }} />
+                  <Line type="monotone" dataKey="evidence" stroke="#635bff" strokeWidth={2.5} dot={{ r: 3, fill: "#635bff" }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

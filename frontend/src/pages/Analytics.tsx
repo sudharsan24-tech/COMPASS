@@ -51,13 +51,13 @@ export default function Analytics() {
               <div style={{ height: 280 }} aria-hidden="true">
                 <ResponsiveContainer>
                   <BarChart data={skillData} layout="vertical" margin={{ left: 12, right: 12 }}>
-                    <CartesianGrid stroke="#eef1fb" horizontal={false} />
-                    <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: "#5b6480" }} axisLine={false} tickLine={false} />
-                    <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11, fill: "#5b6480" }} axisLine={false} tickLine={false} />
+                    <CartesianGrid stroke="#e2e8f0" horizontal={false} />
+                    <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: "#4b5563" }} axisLine={false} tickLine={false} />
+                    <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11, fill: "#4b5563" }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} formatter={(value: number) => [`${value}%`, "Coverage"]} />
                     <Bar dataKey="coverage" radius={[0, 6, 6, 0]}>
                       {skillData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.classification === "verified" ? "#14b8a0" : entry.classification === "partially_demonstrated" ? "#FFD54A" : "#FF804A"} />
+                        <Cell key={entry.name} fill={entry.classification === "verified" ? "#0fa99a" : entry.classification === "partially_demonstrated" ? "#f59e0b" : "#ff6a2b"} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -78,9 +78,9 @@ export default function Analytics() {
           <div style={{ height: 280 }} aria-hidden="true">
             <ResponsiveContainer>
               <RadarChart data={roleData} outerRadius="72%">
-                <PolarGrid stroke="#e4e8f5" />
-                <PolarAngleAxis dataKey="role" tick={{ fontSize: 10, fill: "#5b6480" }} />
-                <Radar dataKey="readiness" stroke="#635BFF" fill="#635BFF" fillOpacity={0.28} />
+                <PolarGrid stroke="#e2e8f0" />
+                <PolarAngleAxis dataKey="role" tick={{ fontSize: 10, fill: "#4b5563" }} />
+                <Radar dataKey="readiness" stroke="#635bff" fill="#635bff" fillOpacity={0.28} />
                 <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} formatter={(value: number) => [`${value}%`, "Readiness"]} />
               </RadarChart>
             </ResponsiveContainer>

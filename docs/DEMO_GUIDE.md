@@ -53,13 +53,16 @@ Show the source chips under the answer. Then ask an unanswerable question:
 **"What is the exact attendance rule in Anna University Regulation 2025?"**
 The answer says the knowledge base has no such document. That is the failure mode working.
 
-## 5. Assessment → competency (2 min)
+## 5. Evidence → competency (2 min)
 
-Assessments → the SQL assessment → answer → submit.
+Open **Skills → Projects**. Submit a project (title, repo link, summary, skills), then
+sign in as faculty → **Evidence records** and submit the rubric review. Or show the already
+seeded evidence list and explain provenance: each verified skill has an evidence record
+with source, weight and confidence; self-reports stay weak and capped.
 
-Show: score, per-question result, "database-design level 3 awarded at 80 % accuracy".
-Then go back to the dashboard: readiness moved from 38.7 % to 39.4 %, the skills table
-changed, and a **pending resume suggestion** appeared.
+Then go back to the dashboard: readiness reflects the stored evidence and a **pending
+resume suggestion** appears. (Dedicated assessments were removed in V2; the historical
+records stay in the database and `/assessments*` returns 404.)
 
 This is the core claim of the product: one piece of evidence updates every dependent view.
 
@@ -86,12 +89,15 @@ evidence for.
 
 ## 9. COMPASS Studio (2 min)
 
-Dashboard → **Enter COMPASS Studio**. Wait for the fade.
+Dashboard → drag the **globe** to rotate it → click it (**Enter COMPASS Studio**). Wait
+for the transition. (On `/login` the globe says "Sign in to enter your workspace".)
 
-- Hover the desk: label "Study workstation · Open". Click: camera eases in, panel opens with
-  the student's real data and an **Open** button to the tutor.
+- Hover the desk: label "Study workstation · Open". Click: camera eases in, the monitor
+  shows a bounded 640 × 360 desktop with the live tutor, and the panel opens with the
+  student's real data and an **Open** button to the tutor.
 - Click the Bookshelf: curriculum panel. The trophy cabinet shows only earned achievements.
-- Show the quality selector and the FPS meter (144 fps on this machine).
+- Show the quality selector (Performance / High / Ultra), the drawing-buffer readout and
+  the Project workbench (projects and practical evidence; there is no assessment station).
 - Press Escape / Close: the camera returns to the room.
 - **Exit Studio**: back to the same dashboard, same numbers. Say: "One database, two
   interfaces."

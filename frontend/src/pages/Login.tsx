@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Globe from "../components/Globe";
+import LumenScene from "../components/LumenScene";
 import { ErrorNote, Field } from "../components/ui";
 import { useAuth } from "../stores/auth";
 
@@ -58,7 +58,7 @@ export default function Login() {
   }
 
   return (
-    <div className="landing-wrap">
+    <div className="login-page">
       <div className="grain" aria-hidden="true" />
 
       <header className="lumen-nav" aria-label="Primary">
@@ -67,20 +67,25 @@ export default function Login() {
           COMPASS
         </a>
         <nav className="nav-links" aria-label="Sections">
-          <a href="#signin">Sign in</a>
-          <a href="#studio">Studio</a>
           <a href="#journey">Journey</a>
+          <a href="#signin">Sign in</a>
         </nav>
         <div className="nav-cta">
-          <a href="#signin" className="link">Sign in</a>
-          <a href="#signin" className="btn btn-primary btn-sm">Open workspace</a>
+          <a href="#signin" className="link">
+            Demo accounts
+          </a>
+          <a href="#signin" className="btn btn-primary btn-sm">
+            Sign in
+          </a>
         </div>
       </header>
 
-      <main id="top" className="landing-inner">
-        <section className="landing-hero" aria-label="COMPASS introduction">
-          <div>
-            <span className="launch"><b>New</b>COMPASS Studio: step into your workspace in 3D</span>
+      <main id="top" className="login-main">
+        <div className="login-grid">
+          <section className="login-copy" aria-label="COMPASS introduction">
+            <span className="launch">
+              <b>New</b>COMPASS Studio: your 3D workspace
+            </span>
             <h1 className="landing-title">
               Your education has a <em>destination.</em>
             </h1>
@@ -101,126 +106,142 @@ export default function Login() {
             </div>
             <div className="landing-proof">
               <div className="dots" aria-hidden="true">
-                <span style={{ background: "#635BFF" }}>S</span>
-                <span style={{ background: "#14B8A6" }}>F</span>
-                <span style={{ background: "#FF805D" }}>P</span>
+                <span style={{ background: "var(--indigo)" }}>S</span>
+                <span style={{ background: "var(--ember)" }}>F</span>
+                <span style={{ background: "var(--teal)" }}>P</span>
               </div>
               <span>Student, faculty and placement officer workspaces. Demo password <strong>Compass@2026</strong>.</span>
             </div>
-          </div>
 
-          <div className="landing-visual" id="studio">
-            <Globe
-              hint="COMPASS Studio"
-              caption="Sign in to enter your workspace"
-              ariaLabel="Interactive globe. Sign in first, then select the globe to enter COMPASS Studio."
-              onEnter={() => requireSignIn("Sign in first. After sign in, the globe opens COMPASS Studio.")}
-            />
-          </div>
-        </section>
+            <div className="login-stage-wrap">
+              <LumenScene
+                onActivate={() =>
+                  requireSignIn("Sign in first. After sign in, the model on your home page opens COMPASS Studio.")
+                }
+                ariaLabel="Lumen 3D model. Move the cursor over it to stir the liquid chrome core. Sign in first to use it as the Studio entry."
+              />
+              <p className="login-stage-note">
+                Lumen 3D model. Your cursor stirs the core, ring and particle halo. Sign in to open it as your Studio entry.
+              </p>
+            </div>
+          </section>
+
+          <aside className="auth-panel" id="signin" ref={formRef} aria-label="Sign in">
+            <div className="auth-card">
+              <div className="eyebrow">Sign in</div>
+              <h2 style={{ marginBottom: 6 }}>
+                Open your <em>workspace.</em>
+              </h2>
+              <p className="lede" style={{ fontSize: "var(--text-sm)" }}>
+                Use a demonstration account or your registered account.
+              </p>
+              {(expired || notice) && (
+                <div className="callout warn" style={{ marginBottom: 12 }} role="status">
+                  {notice ?? "Your session expired. Sign in again."}
+                </div>
+              )}
+              <form onSubmit={submit} className="stack">
+                <Field label="Email" htmlFor="email">
+                  <input
+                    id="email"
+                    ref={emailRef}
+                    className="input"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    required
+                  />
+                </Field>
+                <Field label="Password" htmlFor="password">
+                  <input
+                    id="password"
+                    className="input"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                    minLength={8}
+                  />
+                </Field>
+                <ErrorNote error={error} />
+                <button className="btn btn-primary" type="submit" disabled={busy}>
+                  {busy ? "Signing in" : "Sign in"}
+                </button>
+              </form>
+              <div style={{ marginTop: 16 }}>
+                <div className="hint" style={{ marginBottom: 8, fontSize: "var(--text-xs)", color: "var(--muted)" }}>
+                  Demo accounts, password Compass@2026
+                </div>
+                <div className="row">
+                  {DEMOS.map((demo) => (
+                    <button
+                      key={demo.email}
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => {
+                        setEmail(demo.email);
+                        setPassword("Compass@2026");
+                        setNotice(null);
+                      }}
+                    >
+                      {demo.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
 
         <section className="telemetry" aria-label="Platform facts">
           <div>
-            <span><i className="live" aria-hidden="true" />Models running locally</span>
-            <b>2<small>MiniLM · Qwen3</small></b>
+            <span>
+              <i className="live" aria-hidden="true" />
+              Models running locally
+            </span>
+            <b>
+              2<small>MiniLM · Qwen3</small>
+            </b>
           </div>
           <div>
             <span>Career roles configured</span>
-            <b>15<small>weighted</small></b>
+            <b>
+              15<small>weighted</small>
+            </b>
           </div>
           <div>
             <span>Live opportunities indexed</span>
-            <b>900+<small>Greenhouse</small></b>
+            <b>
+              900+<small>Greenhouse</small>
+            </b>
           </div>
           <div>
             <span>Evidence rule</span>
-            <b>Verified<small>never claimed</small></b>
+            <b>
+              Verified<small>never claimed</small>
+            </b>
           </div>
         </section>
 
-        <section id="signin" ref={formRef} aria-label="Sign in" style={{ marginTop: 56, width: "100%" }}>
-          <div className="card auth-card" style={{ padding: 28, margin: "0 auto" }}>
-            <div className="eyebrow">Sign in</div>
-            <h2 style={{ marginBottom: 6 }}>Open your <em>workspace.</em></h2>
-            <p className="lede" style={{ fontSize: "var(--text-sm)" }}>
-              Use a demonstration account or your registered account.
-            </p>
-            {(expired || notice) && (
-              <div className="callout warn" style={{ marginBottom: 12 }} role="status">
-                {notice ?? "Your session expired. Sign in again."}
-              </div>
-            )}
-            <form onSubmit={submit} className="stack">
-              <Field label="Email" htmlFor="email">
-                <input
-                  id="email"
-                  ref={emailRef}
-                  className="input"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                />
-              </Field>
-              <Field label="Password" htmlFor="password">
-                <input
-                  id="password"
-                  className="input"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                  minLength={8}
-                />
-              </Field>
-              <ErrorNote error={error} />
-              <button className="btn btn-primary" type="submit" disabled={busy}>
-                {busy ? "Signing in" : "Sign in"}
-              </button>
-            </form>
-            <div style={{ marginTop: 16 }}>
-              <div className="hint" style={{ marginBottom: 8, fontSize: "var(--text-xs)", color: "var(--muted)" }}>
-                Demo accounts, password Compass@2026
-              </div>
-              <div className="row">
-                {DEMOS.map((demo) => (
-                  <button
-                    key={demo.email}
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => {
-                      setEmail(demo.email);
-                      setPassword("Compass@2026");
-                      setNotice(null);
-                    }}
-                  >
-                    {demo.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="journey" aria-label="How COMPASS works" style={{ marginTop: 64 }}>
+        <section id="journey" aria-label="How COMPASS works" style={{ marginTop: 56 }}>
           <div className="grid cols-3">
-            <article className="card">
+            <article className="card feature-card">
               <div className="eyebrow">01 · Evidence</div>
               <h3>Prove skills with real work</h3>
               <p className="lede" style={{ fontSize: "var(--text-sm)", margin: 0 }}>
                 Projects, faculty rubric reviews, certifications and GitHub links become competency evidence. Self reports stay weak evidence.
               </p>
             </article>
-            <article className="card">
+            <article className="card feature-card">
               <div className="eyebrow">02 · Readiness</div>
               <h3>See the route to a role</h3>
               <p className="lede" style={{ fontSize: "var(--text-sm)", margin: 0 }}>
                 Weighted skill gaps, a prerequisite roadmap and explainable readiness for 15 career roles, computed by deterministic rules.
               </p>
             </article>
-            <article className="card">
+            <article className="card feature-card">
               <div className="eyebrow">03 · Opportunity</div>
               <h3>Act on what is open now</h3>
               <p className="lede" style={{ fontSize: "var(--text-sm)", margin: 0 }}>
@@ -231,10 +252,14 @@ export default function Login() {
         </section>
 
         <footer className="landing-footer">
-          <div className="wordmark" aria-hidden="true">compass</div>
+          <div className="wordmark" aria-hidden="true">
+            compass
+          </div>
           <div className="landing-legal">
             <span>© 2026 COMPASS · Team Forward Praxis</span>
-            <span>From education to industry. Design language adapted from the MIT-licensed Lumen template.</span>
+            <span>
+              3D model integrated from the MIT-licensed Lumen template by Vantle. Interface adapted to the COMPASS design system.
+            </span>
           </div>
         </footer>
       </main>

@@ -1,0 +1,35 @@
+/* Global right-to-left cinematic page transition curtain. */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 300; /* above nav, content, dialogs, preloader and WebGL canvases */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.page-transition.is-active {
+  pointer-events: auto;
+}
+
+.page-transition__curtain {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+  transform: translate3d(100%, 0, 0);
+  backface-visibility: hidden;
+}
+
+.page-transition.is-active .page-transition__curtain {
+  will-change: transform;
+}
+
+/* The curtain wordmark reuses .compass-preloader__wordmark from preloader.css
+   so typography, size, weight, tracking and line-height match the preloader. */
+
+/* The wrapper lets the router mark the whole app inert during a transition
+   without adding a layout box. */
+.page-transition-content {
+  display: contents;
+}

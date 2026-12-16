@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../stores/auth";
 import { Badge } from "./ui";
@@ -43,97 +43,180 @@ export function navForRole(role: string | undefined): NavItem[] {
 
 function BrandMark() {
   return (
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="9.2" stroke="white" strokeWidth="1.7" opacity="0.85" />
       <path d="M15.8 8.2 13 13l-4.8 2.8L11 11z" fill="white" />
     </svg>
   );
 }
 
+function matchesRoute(pathname: string, to: string): boolean {
+  if (to === "/") return pathname === "/";
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
+
+function slug(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
 export default function Shell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [open, setOpen] = useState(false);
   const items = navForRole(user?.role);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+  const buttonsRef = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  const groups = Array.from(new Set(items.map((item) => item.group)));
+  const activeItem = items
+    .filter((item) => matchesRoute(location.pathname, item.to))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  const activeGroup = activeItem?.group ?? null;
+  const homePath = user?.role === "faculty" ? "/faculty" : user?.role === "placement" ? "/placement" : "/";
+  const roleLabel =
+    user?.role === "faculty" ? "Institutional intelligence" : user?.role === "placement" ? "Campus placements" : "Student workspace";
 
   useEffect(() => {
-    setOpen(false);
+    setOpenGroup(null);
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
-  const groups = Array.from(new Set(items.map((item) => item.group)));
+  // Close on outside click, or on Escape (focus returns to the open heading).
+  useEffect(() => {
+    if (!openGroup) return;
+    const group = openGroup;
+    const onPointerDown = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) setOpenGroup(null);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpenGroup(null);
+        buttonsRef.current[group]?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openGroup]);
+
+  function openAndFocusFirst(group: string) {
+    setOpenGroup(group);
+    const id = `nav-menu-${slug(group)}`;
+    window.requestAnimationFrame(() => {
+      navRef.current?.querySelector<HTMLElement>(`#${id} .nav-menu-item`)?.focus();
+    });
+  }
+
+  function onMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const menu = event.currentTarget;
+    const links = Array.from(menu.querySelectorAll<HTMLElement>(".nav-menu-item"));
+    const index = links.indexOf(document.activeElement as HTMLElement);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      links[(index + 1) % links.length]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      links[(index - 1 + links.length) % links.length]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      links[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      links[links.length - 1]?.focus();
+    }
+  }
 
   return (
     <div className="shell">
-      <aside className={`sidebar${open ? " open" : ""}`} aria-label="Primary">
-        <Link to="/" className="brand" style={{ textDecoration: "none" }}>
-          <span className="brand-mark"><BrandMark /></span>
-          <span>
-            <span className="brand-name">COMPASS</span>
-            <div className="brand-tag">From education to industry</div>
-          </span>
-        </Link>
+      <header className="topnav">
+        <div className="topnav-inner">
+          <Link to={homePath} className="brand topnav-brand" aria-label="COMPASS home">
+            <span className="brand-mark">
+              <BrandMark />
+            </span>
+            <span className="brand-text">
+              <span className="brand-name">COMPASS</span>
+              <span className="brand-tag">From education to industry</span>
+            </span>
+          </Link>
 
-        <nav aria-label="Sections">
-          {groups.map((group) => (
-            <div key={group}>
-              <div className="nav-group-label">{group}</div>
-              {items
-                .filter((item) => item.group === group)
-                .map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.to === "/"}
-                    className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
-                  >
-                    <span className="dot" aria-hidden="true" />
-                    {item.label}
-                  </NavLink>
-                ))}
-            </div>
-          ))}
-        </nav>
-
-        <div style={{ marginTop: "auto", fontSize: "var(--text-xs)", color: "var(--muted)", padding: "10px 8px 4px", borderTop: "1px solid var(--line)" }}>
-          Signed in as
-          <div style={{ color: "var(--ink)", fontWeight: 700, fontSize: "var(--text-sm)" }}>{user?.full_name}</div>
-          <Badge tone={user?.role === "student" ? "violet" : user?.role === "faculty" ? "mint" : "coral"}>
-            {user?.role === "placement" ? "Placement officer" : user?.role}
-          </Badge>
-        </div>
-      </aside>
-
-      <div className="main">
-        <header className="topbar">
-          <button className="btn btn-ghost btn-sm mobile-nav" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
-            Menu
-          </button>
-          <div>
-            <div style={{ fontSize: "0.66rem", letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--muted)" }}>
-              COMPASS
-            </div>
-            <div style={{ fontWeight: 700, color: "var(--ink)", lineHeight: 1.15 }}>
-              {user?.role === "faculty" ? "Institutional intelligence" : user?.role === "placement" ? "Campus placements" : "Student workspace"}
-            </div>
+          <div ref={navRef} className="topnav-nav-wrap">
+            <nav className="topnav-nav" aria-label="Primary">
+              {groups.map((group) => {
+                const isOpen = openGroup === group;
+                const menuId = `nav-menu-${slug(group)}`;
+                const groupItems = items.filter((item) => item.group === group);
+                return (
+                  <div key={group} className={`nav-cat${isOpen ? " open" : ""}${activeGroup === group ? " current" : ""}`}>
+                    <button
+                      type="button"
+                      ref={(el) => {
+                        buttonsRef.current[group] = el;
+                      }}
+                      className="nav-cat-btn"
+                      aria-expanded={isOpen}
+                      aria-controls={menuId}
+                      aria-haspopup="true"
+                      onClick={() => setOpenGroup(isOpen ? null : group)}
+                      onKeyDown={(event) => {
+                        if (event.key === "ArrowDown") {
+                          event.preventDefault();
+                          openAndFocusFirst(group);
+                        }
+                      }}
+                    >
+                      {group}
+                      <svg className="chev" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    {isOpen && (
+                      <div className="nav-menu" id={menuId} role="group" aria-label={`${group} modules`} onKeyDown={onMenuKeyDown}>
+                        {groupItems.map((item) => (
+                          <NavLink
+                            key={item.to}
+                            to={item.to}
+                            end={item.to === "/"}
+                            className={({ isActive }) => `nav-menu-item${isActive ? " active" : ""}`}
+                            onClick={() => setOpenGroup(null)}
+                          >
+                            <span className="dot" aria-hidden="true" />
+                            <span>{item.label}</span>
+                          </NavLink>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </nav>
           </div>
-          <div className="spacer" />
-          {user?.is_demo && <Badge tone="sun">Demo account</Badge>}
-          <button
-            className="btn btn-quiet"
-            onClick={() => {
-              logout();
-              navigate("/login");
-            }}
-          >
-            Sign out
-          </button>
-        </header>
-        <main className="page">
-          <Outlet />
-        </main>
-      </div>
+
+          <div className="topnav-actions">
+            {user?.is_demo && <Badge tone="sun">Demo account</Badge>}
+            <div className="topnav-user">
+              <span className="topnav-user-name">{user?.full_name}</span>
+              <span className="topnav-user-role">{roleLabel}</span>
+            </div>
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                logout();
+                navigate("/login");
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="page">
+        <Outlet />
+      </main>
     </div>
   );
 }

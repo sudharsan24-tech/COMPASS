@@ -7,13 +7,15 @@ key source files were read on disk. No repository was executed.
 
 ## Summary
 
-Twelve repositories are present. Eleven are application references, one
-(`ats-job-apis`) is a documentation reference for public ATS job board APIs.
-Four carry an explicit MIT license. The remaining eight have **no license
+Fourteen repositories are present. Twelve are application references, one
+(`ats-job-apis`) is a documentation reference for public ATS job board APIs, and
+one (`reference/lumen/lumen-saas-landing-page-template`) is the V2 visual design
+reference. Five carry an explicit MIT license. The remaining eight have **no license
 file**, so under default copyright they are readable for architectural study
-only. COMPASS does not copy code or assets from any repository. Where a
+only. COMPASS does not copy code or assets from any unlicensed repository. Where a
 technique informed a design, `docs/ALGORITHMS.md` documents the independent
-implementation.
+implementation; the MIT-licensed Lumen adaptations are recorded in
+`THIRD_PARTY_NOTICES.md`.
 
 | # | Repository | License | Reuse decision |
 | --- | --- | --- | --- |
@@ -29,6 +31,7 @@ implementation.
 | 10 | internship-guidance-agent | None | Study only |
 | 11 | pathforge | None | Study only |
 | 12 | (directory only, see each entry) | — | — |
+| 13 | lumen/lumen-saas-landing-page-template | MIT | Visual language adapted; original 3D model integrated in `frontend/src/components/LumenScene.tsx` (V3); attribution in `THIRD_PARTY_NOTICES.md` |
 
 Note: `pathforge` last commit is titled "bypass authentication locks and enable
 offline demo data for deployment". COMPASS does not repeat that pattern. All
@@ -256,6 +259,113 @@ authentication in COMPASS is enforced on the server.
 - **Reuse decision**: none. COMPASS separates academic progress from competency
   readiness and does not include CGPA in role readiness. The evaluation harness
   structure informed `backend/app/scripts/evaluate.py`.
+
+---
+
+## 12. Lumen — SaaS landing page template (V3 model integration)
+
+- **Source**: `reference/lumen/lumen-saas-landing-page-template`
+  (`github.com/MiddleSugar7000/lumen-saas-landing-page-template`, by MiddleSugar7000 /
+  Vantle).
+- **License**: MIT, Copyright (c) 2026 MiddleSugar7000 (`LICENSE` read on disk).
+- **Purpose**: free SaaS / AI landing page template for a fictional AI inference cloud.
+- **Stack**: plain HTML, CSS, JS (no build), Three.js r170, GSAP + ScrollTrigger, Lenis.
+- **Components studied**:
+  - `index.html` — section order, floating pill nav, launch badge, hero typography,
+    telemetry strip, footer wordmark.
+  - `css/style.css` — tokens, serif-italic accent in headings, hairline cards,
+    specular pill buttons, grain overlay, spacing and radii.
+  - `js/main.js` — GSAP reveal, counters, Lenis smooth scroll (scroll motion itself
+    was not copied; COMPASS pages are task views).
+  - `js/scene.js` — particle landmask generation, fresnel glass ring, orbit rings,
+    halo, PMREM environment probe, adaptive quality gate.
+  - `README.md`, `LICENSE`.
+- **What COMPASS adapted**: the light-theme visual language (pill nav, launch
+  badge, Geist + Instrument Serif italic display type, telemetry strip, specular
+  pill buttons, hairline cards, grain overlay, giant footer wordmark) on the
+  landing page, app shell, dashboard and sign-in; and, from `js/scene.js`, the
+  particle-globe landmask, glass-ring shader and PMREM studio environment, with a
+  lightened palette, rewritten shaders and new drag/click/Enter interaction as the
+  Studio entry. Attribution is in `THIRD_PARTY_NOTICES.md`.
+- **V3 integration**: the original `js/scene.js` 3D scene is now integrated
+  directly in `frontend/src/components/LumenScene.tsx` (MIT, licence text in
+  `THIRD_PARTY_NOTICES.md`). It keeps the original geometry (simplex-displaced
+  chrome sphere, glass halo torus, chrome orbits and beads, 11,000/6,000-point
+  halo/globe/fabric field), shaders, PMREM softbox environment, `EffectComposer`
+  + `UnrealBloomPass` + `OutputPass` pipeline, ACES tone mapping, dark `#07080b`
+  backdrop, ember `#ff6a2b` accent, adaptive quality gate and pointer-driven
+  motion. Embedding changes only: the scene renders into its own canvas, the
+  camera distance fits the whole model into its panel, pointer coordinates are
+  relative to the canvas and the pointer returning to idle on leave; a
+  fixed seed (20261216) makes the particle layout stable. No scroll-driven
+  morph states are used; both pages show the original hero pose.
+- **What COMPASS did not take**: Lumen branding, product copy, imagery, logos,
+  ScrollTrigger story, Lenis smooth scroll or font files. The Studio room is
+  original procedural geometry.
+- **Reuse decision**: visual language adapted + MIT-licensed 3D model integrated
+  with its licence notice retained.
+
+---
+
+## 13. Particle Manipulator — cinematic 3D preloader
+
+- **Source**: `reference/particle-manipulator`
+  (`github.com/kvik0802/particle-manipulator`, by Naini Vivekanand).
+- **License**: MIT, Copyright (c) 2026 Naini Vivekanand (`LICENSE` read on disk).
+  The reference checkout was left unchanged.
+- **Stack**: one HTML file with Three.js 0.164.1, GLSL, OrbitControls, lil-gui;
+  optional Flask backend for metadata only.
+- **Actual implementation inspected** (`frontend/index.html`):
+  - **GPU particle rendering**: `THREE.Points` with 150,000 vertices and a
+    `ShaderMaterial`; the geometry stores positions in `aStart`/`aEnd`, the
+    built-in `position` attribute is unused. One draw call per frame.
+  - **Distribution**: `cloud()` (filled spherical cloud, cube-root radial
+    falloff), `sphere()` (Fibonacci sphere, radius 4.2) and shape generators;
+    the initial page load starts on the cloud and morphs to the sphere.
+  - **GLSL shaders**: vertex shader with spring interpolation, 3D value-noise
+    arc flight, idle sine wobble, slow global drift, cursor repulsion and
+    twinkle; fragment shader draws a soft core/specular/halo Gaussian point;
+    additive blending, no depth write.
+  - **Morphing**: per-particle `aDelay` stage offset, `spring(t)` overshoot,
+    `uProgress` 0→1; before each morph the current interpolated positions are
+    baked into `aStart`.
+  - **Text transformation**: `textPts()` draws the word into a hidden 1024×512
+    canvas, samples alpha > 120 every 2 px, and scatters particles across the
+    filled glyph pixels with 3D thickness. There is no HTML text swap.
+  - **Cursor interaction**: pointer normalized over the window, raycast onto a
+    camera-facing plane through the origin, `uMouse3D` lerped at 0.1 per frame,
+    inverse-square repulsion within radius 5, plus a decaying click burst.
+  - **Camera and rendering**: perspective camera FOV 60 at z = 11, OrbitControls
+    auto-rotate with damping, 150,000 particles, pixel ratio capped at 2,
+    antialiasing on, Reinhard tone mapping, EffectComposer with RenderPass →
+    UnrealBloomPass → AfterimagePass (damp 0.92) → OutputPass, and an 8,000-point
+    starfield.
+  - **Performance controls**: after 60 slow frames (>33 ms) pixel ratio is set
+    to 1 and trails are disabled. There is no GPU simulation shader: all physics
+    are analytic in the vertex shader; the CPU only runs a 150k bake loop per
+    morph.
+- **What COMPASS reused directly**: the particle count, single-draw-call points
+  system, geometry generators, cloud → sphere → text sequence, spring/delay
+  morph, GLSL helper noise, particle sprites, text pixel sampler, raycast cursor
+  physics, click burst, auto-rotation camera, adaptive DPR idea and timing
+  structure. See `frontend/src/components/ParticlePreloader.tsx`.
+- **What COMPASS adapted**: particles use premultiplied alpha on a white stage
+  instead of additive glow on black; starfield, bloom and motion trails are
+  omitted because they depend on a dark background; the palette is COMPASS
+  indigo `#4b44d6`, ember `#ff6a2b`, teal `#0f8f83` for the sphere and
+  near-black `#111111` for the COMPASS wordmark; at most 150,000 particles are
+  used on desktop and 80,000 on compact/touch screens; the drawing buffer is
+  budgeted to true 4K (not a CSS upscale); camera distance is fitted to the
+  viewport for both sphere and word; wordmark wobble is reduced and cursor
+  force softened so the letters stay sharp; pointer tilt and leave-to-idle are
+  added; seeded randomness (20261217) keeps layouts stable; timings are
+  blink-free stages (emerge, orbit, brand, hold, exit dispersion); boot gating,
+  reduced-motion fallback, WebGL-failure fallback and full GPU cleanup are added.
+- **What COMPASS did not take**: lil-gui controls, Flask metadata API, shape
+  buttons, text input bar, neon shape palette, starfield, bloom, trails,
+  Space Grotesk font or any branding.
+- **Reuse decision**: original engine integrated directly with its MIT notice
+  retained in `THIRD_PARTY_NOTICES.md`.
 
 ---
 

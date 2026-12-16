@@ -16,6 +16,23 @@ Every number below is copied from a command that was actually run.
 | Frontend build | `npm run build` | 10.9 s, no errors |
 | Browser check | Chromium at 1440×900 | login, dashboard, Studio, station panel, 144 fps |
 
+## 1b. V2 rerun (2026-12-16)
+
+| Suite | Command | Result |
+| --- | --- | --- |
+| Unit + API tests | `RUN_SCHEDULER_IN_API=false .venv/Scripts/python.exe -m pytest backend/tests -q` | **37 passed**, 1 warning, 37.5 s |
+| API smoke | `.venv/Scripts/python.exe scripts/smoke.py` | **16 / 16 checks** (includes retired `/assessments*` = 404) |
+| Frontend typecheck | `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| Frontend build | `npm run build` | 11.6 s; `three` 840.1 kB (227.6 kB gzip), `Studio` 125.3 kB (42.6 kB gzip), CSS 33.2 kB (8.05 kB gzip) |
+| Studio render resolution | Chromium preview, 1440×900 CSS, High mode | drawing buffer **2880 × 1800 px**, DPR 2.0 |
+| Browser check | Chromium preview | landing rendered (nav, hero, telemetry, sign-in card); Studio Calendar panel opened with live data |
+
+Not re-measured in V2: fps and tutor latency with Studio open (preview tab was
+hidden/paused). `preserveDrawingBuffer` is enabled for capture. The scheduler
+note below still applies: run pytest with `RUN_SCHEDULER_IN_API=false` so the
+in-process sync job does not hold the SQLite file. Details:
+`docs/V2_REFINEMENT_REPORT.md`.
+
 ## 2. Unit tests (`backend/tests/test_algorithms.py`, 20 tests)
 
 Readiness, gap priority, cycle detection, topological order, roadmap status, eligibility

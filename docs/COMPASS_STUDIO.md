@@ -1,104 +1,122 @@
 # COMPASS Studio
 
-An optional 3D workspace over the same application. Entry: **Enter COMPASS Studio** on the
-dashboard. Exit: **Exit Studio** in the top-left of the room. The standard interface never
-requires the 3D scene.
+An optional 3D workspace over the same application. V2 entry: **the interactive
+globe**. Signed-in students drag the globe on `/` to rotate it, then click it (or
+focus it and press Enter / Space) to open `/studio`. Visitors who are not signed
+in are sent to the sign-in card on the landing page. The globe on `/login` is
+decorative and says "Sign in to enter your workspace".
+
+Leave: **Exit Studio** in the top-left of the room. The standard interface never
+requires the 3D scene; the old sidebar, topbar and dashboard Studio buttons were
+removed so there is one entry point.
 
 ## 1. Technology
 
 | Concern | Choice |
 | --- | --- |
 | Renderer | Three.js via React Three Fiber |
-| Helpers | Drei (`RoundedBox`, `Html`, `Environment`-free lighting, `AdaptiveDpr`) |
-| Camera | Custom spring interpolation in `Studio.tsx` (`goal`/`look` refs, damped each frame) |
-| Motion | GSAP for the entry fade, CSS transitions for the HUD |
-| Loading | `React.lazy` + `Suspense`; the Studio is a separate 25.5 kB chunk, three.js is its own 832 kB chunk |
-| Assets | Original procedural geometry only. No third-party models, textures or HDRIs. |
+| Helpers | Drei (`RoundedBox`, `Html`, pointer events) |
+| Environment | Procedural PMREM probe built from emissive panels (no HDRI, no `RoomEnvironment` import) |
+| Camera | Goal computed from real world-space bounds, tweened with GSAP (`power3.inOut`) |
+| Motion | GSAP for the entry fade and camera moves; CSS for the HUD and panel |
+| Loading | `React.lazy` + `Suspense`. Built chunk: `Studio-*.js` 125.3 kB (42.6 kB gzip); three.js 840.1 kB (227.6 kB gzip) |
+| Assets | Original procedural geometry and canvas textures. No third-party models, textures or HDRIs. |
 
-## 2. Room composition
+## 2. Room composition (V2, benchmark = bright home office)
+
+- Back wall (z ≈ −3.435): floating bookshelf, project shelf, notice board,
+  calendar, progress display.
+- Left wall: profile frame, vision board; right wall: trophy cabinet.
+- Desk (L-shaped oak, by a window with wooden blinds), monitor + chair, floor
+  lamp, grey daybed, beige rug, dark floor, white floating shelves with plants
+  and books, floor plant.
+- Project workbench (front right) replaces the old assessment bench.
+- PBR materials (roughness/metalness maps), normal/roughness canvas textures,
+  soft shadows (quality dependent), PMREM environment, ACES Filmic tone mapping
+  at exposure 1.02.
+
+## 3. Stations (`studio/stations.ts`)
+
+Each station defines `position`, `anchor`, `front`, `minDistance` and optional
+`zoom`. Camera placement derives from the object's real bounds:
 
 ```
-                 back wall (z = -3.45)
-  progress display  profile frame  calendar  notice board  project shelf
-        (dark)          (violet)     (grid)     (cork)        (shelf)
-
-  left wall (x = -5.1)                          right wall (x = 5.1)
-   vision board  bookshelf                       trophy cabinet
-   plant
-
-                    desk + monitor + chair
-                    phone, resume folder
-                    rug (mint)
-                    lab bench (front right)
+cameraGoal = worldCentre + front * distance(bounds, fov, aspect, zoom)
+distance   = max(minDistance, max(radius/sin(vFov/2), radius/sin(hFov/2)) * 1.06 * zoom + 0.1)
 ```
 
-Lighting: hemisphere (sky porcelain, ground warm) + directional key light with soft shadows
-+ two low-intensity point fills. No post-processing chain, so the scene stays cheap.
-
-## 3. Object → feature map (`studio/stations.ts`)
+The goal is clamped to `ROOM_BOUNDS`. `ROOM_VIEW` is the overview
+(`position [1.15, 2.5, 6.35]`, look-at `[-0.2, 1.45, -1.35]`). A new selection
+kills the running tween before starting the next.
 
 | Object | Panel | Opens |
 | --- | --- | --- |
-| Study workstation | AI study companion | `/tutor` |
-| Bookshelf | Curriculum | `/curriculum` |
-| Notice board | Opportunities | `/opportunities` |
-| Trophy cabinet | Achievements | `/dashboard#achievements` |
-| Resume station | Resume | `/resume` |
-| Innovation bench | Assessments and projects | `/assess` |
-| Career vision board | Roadmap and gaps | `/roadmap` |
+| Study workstation | AI study companion (live tutor inside the monitor) | `/tutor` |
+| Resume station | Living resume | `/resume` |
 | Interview line | Interview practice | `/interview` |
-| Calendar | Deadlines and drives | `/placement` |
-| Profile frame | Profile and links | `/profile` |
-| Project shelf | Projects | `/skills#projects` |
-| Progress display | Analytics | `/analytics` |
+| Floating bookshelf | Curriculum | `/curriculum` |
+| Project shelf | Project showcase | `/skills` |
+| Notice board | Opportunities | `/opportunities` |
+| Calendar | Deadlines | `/opportunities` |
+| Progress display | Readiness analytics | `/analytics` |
+| Career vision board | Roadmap and gaps | `/roadmap` |
+| Trophy cabinet | Achievements | `/skills` |
+| Profile frame | Professional profile | `/profile` |
+| Project workbench | Projects and practical evidence | `/skills` |
 
-Each station has a hover label ("Bookshelf · Open"), a pointer cursor, a focus ring on the
-HUD button, and a panel with a one-line description, the student's live data and an **Open**
-button that routes to the full module.
+The dedicated assessment station and feature were removed in V2. Historical
+assessment tables and rows are kept read-only; no active route creates, lists or
+scores assessments.
 
-## 4. Interaction
+## 4. Monitor desktop
 
-- Hover: object lifts 2 cm, emissive tint, label appears.
-- Click: camera eases to the station's `focus` point over ~0.9 s, then the panel slides in.
-- Close: camera returns to the room view; the panel closes; the last station is saved with
-  `PATCH /students/me/studio`.
-- Keyboard: the HUD is a labelled group of buttons; Tab reaches every station; Enter opens;
-  Escape closes the panel. The canvas itself is not focusable, so it cannot trap focus.
-- Touch: pointer events are unified; the HUD is the primary control on small screens.
+The monitor screen holds a fixed 640 × 360 px HTML layout (`.desktop-screen`)
+mapped with `distanceFactor={0.625}`: 640 px = 1.0 m, 360 px = 0.5625 m, which
+matches the 1.0 m × 0.5625 m screen plane. The old `distanceFactor={2.4}` mapped
+220 px content to 1.32 m on a 1.0 m screen without any bounded layout, so content
+overflowed. The desktop now clips (`overflow: hidden`), scrolls internally and
+shows the live tutor chat.
 
-## 5. Personalisation (data-driven)
+## 5. Interaction
 
-The monitor renders the student's name, semester, target role, evidence count and verified
-skill count from `GET /students/me/studio`. The trophy cabinet shows one trophy per verified
-achievement (up to six) and an empty shelf when there are none. The notice board shows the
-count of recommended opportunities. No achievement is displayed without a stored record.
+- Hover: object lifts slightly, emissive tint, label appears.
+- Click: camera eases to the station (1.15 s) or back to the overview (0.95 s);
+  the panel slides in. Reduced motion: 0.01 s cuts.
+- Keyboard: the HUD is a labelled group of buttons; Tab reaches every station;
+  Enter opens; Escape closes the panel. The canvas is not focusable.
+- Touch: pointer events unified; the HUD is the primary control on small screens.
+- The last station is saved with `PATCH /students/me/studio`.
 
-## 6. Performance
+## 6. Quality modes and rendering
 
-| Setting | Shadows | DPR | Geometry |
+| Mode | Shadows | DPR bounds | Notes |
 | --- | --- | --- | --- |
-| High quality | 2048 map, soft | up to 2 | full |
-| Balanced | 1024 map | up to 1.5 | full |
-| Low power | off | 1 | reduced |
+| Performance | off | 0.7 – 1.0 | no MSAA |
+| High (default) | 2048 map | 1.0 – clamp(devicePixelRatio, 1.25, 2) | MSAA |
+| Ultra (4K target) | 4096 map, PCFSoft | 1.25 – clamp(2160 / cssHeight, 2, 3.5) | targets a 2160-px-tall drawing buffer |
 
-Measured on the development machine (RTX 5050, 1440×900, Chromium): **144 fps** in High
-quality, reported by the in-scene FPS meter. The value is capped by the display refresh rate,
-so it shows "the frame budget is not the limit", not a benchmark ceiling.
+- Adaptive resolution: the scale drops by 0.85 when measured fps < 42 and recovers
+  by 1.1 after 4 consecutive seconds at ≥ 57 fps, bounded by the mode's DPR range.
+- `frameloop` is `"always"` only while a camera tween or hover is active, else
+  `"demand"`, so the GPU is idle when the room is still and can serve Qwen3.
+- The HUD reports the real drawing buffer size and DPR from `gl.domElement`.
+- Legacy stored values `balanced` → `high`, `low` → `performance`.
 
-Concurrent AI: with the Studio open, a tutor call took 28.4 s versus 9.1 s with the scene
-closed. Both models share the GPU; this is the measured cost of running them together.
+Measured during the V2 session (Chromium preview, 1440 × 900 CSS, High mode):
+drawing buffer **2880 × 1800 px**, DPR 2.0. In an earlier V1 run the scene ran at
+144 fps on the RTX 5050 and a tutor call with Studio open took 28.4 s versus 9.1 s
+closed. V2 fps and V2 concurrent-tutor latency were **not** re-measured after the
+PBR/lighting upgrade; treat the V1 numbers as historical.
 
 ## 7. Fallback
 
-- No WebGL: a card explains that the 3D room needs WebGL and links to the standard
-  interface. Every feature remains reachable.
+- No WebGL: a card explains the requirement and links to the standard interface.
 - Context loss: the canvas shows a retry button.
 - Reduced motion: camera transitions become instant cuts.
 
 ## 8. What is not done
 
-- No textures, no PBR material library, no HDRI: the room is procedural, so it does not meet
-  the "8K-grade cinematic" bar in the directive. It is an honest, clean, original room, not a
-  photoreal one.
-- No character controller: navigation is by object selection, as the directive requires.
-- No LOD or instancing: the scene has ~40 meshes, so neither is needed yet.
+- No HDRI, no high-poly models: geometry and textures are procedural. It is a
+  brighter, more furnished PBR room, not a photoreal scan.
+- No character controller.
+- No measured V2 GPU/AI contention benchmark (see section 6).

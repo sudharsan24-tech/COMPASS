@@ -1,0 +1,92 @@
+/* Cinematic 3D particle preloader (white stage, COMPASS indigo/ember/teal particles). */
+.compass-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(60vw 60vh at 78% 18%, rgba(255, 106, 43, 0.08), transparent 64%),
+    radial-gradient(56vw 56vh at 18% 82%, rgba(15, 169, 154, 0.07), transparent 62%),
+    radial-gradient(70vw 70vh at 50% 50%, rgba(99, 91, 255, 0.07), transparent 66%),
+    linear-gradient(180deg, var(--white) 0%, var(--off-white) 100%);
+  color: var(--ink);
+  opacity: 1;
+  will-change: opacity;
+}
+
+.compass-preloader.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 800ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.compass-preloader.is-reduced.is-exiting {
+  transition-duration: 160ms;
+}
+
+.compass-preloader__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+
+.compass-preloader__tagline {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(36px, 7.5vh, 76px);
+  z-index: 2;
+  margin: 0;
+  transform: translate(-50%, 8px);
+  font-family: var(--font-body);
+  font-size: clamp(0.76rem, 1vw, 0.92rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+}
+
+.compass-preloader__tagline.is-visible {
+  opacity: 0.82;
+  transform: translate(-50%, 0);
+}
+
+.compass-preloader--fallback {
+  display: grid;
+  place-items: center;
+}
+
+.compass-preloader__wordmark {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 11vw, 9.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+  user-select: none;
+}
+
+.compass-preloader--fallback .compass-preloader__tagline {
+  opacity: 0.82;
+  transform: translate(-50%, 0);
+}
+
+.compass-preloader.is-reduced .compass-preloader__tagline {
+  transition: none;
+}
+
+@media (max-width: 520px) {
+  .compass-preloader__tagline {
+    letter-spacing: 0.09em;
+  }
+}

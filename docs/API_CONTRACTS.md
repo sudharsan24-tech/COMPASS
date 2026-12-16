@@ -59,15 +59,11 @@ Base path: `/api/v1`. Interactive OpenAPI: `http://127.0.0.1:8000/docs`.
 | GET | `/tutor/conversations` | S | own conversations only |
 | GET | `/tutor/conversations/{id}` | S | ownership enforced |
 
-## Assessment, skills, projects
+## Skills, projects (assessments retired in V2)
 
 | Method | Path | Role | Notes |
 | --- | --- | --- | --- |
-| GET | `/assessments` | S | `?subject_id=&concept_id=` |
-| GET | `/assessments/{id}` | S | questions without answer keys |
-| POST | `/assessments/{id}/submit` | S | `{answers: {question_id: value}}` → score, per-question result, awarded skills, new readiness |
-| POST | `/assessments/generate` | S | Qwen3 draft, `validated = false`, for practice only |
-| GET | `/assessments/me/attempts` | S | history |
+| — | `/assessments`, `/assessments/{id}`, `/assessments/{id}/submit`, `/assessments/generate`, `/assessments/me/attempts` | — | **Removed in V2** — all return 404. Historical tables and rows stay read-only; no route creates, lists or scores assessments. |
 | GET | `/skills/me` | S | level, status, confidence, evidence count per skill |
 | POST | `/skills/me/self-report` | S | `{skill_slug}` → weak evidence, capped at level 2 |
 | GET | `/skills/me/evidence` | S | provenance list |

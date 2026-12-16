@@ -1,36 +1,61 @@
 :root {
-  /* COMPASS V2 light design system (Lumen-inspired, lighter and contrasting) */
-  --bg: #f7f9fc;
-  --bg-2: #edf2f8;
-  --surface: #ffffff;
-  --surface-2: #f2f6fb;
-  --ink: #14213d;
-  --ink-2: #526078;
-  --accent: #635bff;
-  --accent-strong: #4b44d6;
-  --accent-soft: #eeebff;
-  --teal: #14b8a6;
+  /*
+   * COMPASS V3 design tokens.
+   * 50% white foundation / 40% contrasting colours / 10% black emphasis.
+   * Contrasting palette: Lumen ember (#ff6a2b) + COMPASS indigo (#635bff) + teal (#0fa99a).
+   */
+  --white: #ffffff;
+  --off-white: #f8fafc;
+  --black: #000000;
+  --near-black: #111111;
+
+  /* 50% — white foundation */
+  --bg: var(--white);
+  --bg-2: #f1f5f9;
+  --surface: var(--white);
+  --surface-2: var(--off-white);
+
+  /* 10% — black emphasis */
+  --ink: var(--near-black);
+  --ink-2: #4b5563;
+  --stage-bg: #07080b;
+  --nav-bg: rgba(255, 255, 255, 0.93);
+
+  /* 40% — contrasting colours */
+  --ember: #ff6a2b;
+  --ember-dark: #b8430f;
+  --ember-soft: #fff1ea;
+  --indigo: #635bff;
+  --indigo-strong: #4b44d6;
+  --indigo-deep: #3a33c9;
+  --indigo-soft: #eeebff;
+  --teal: #0fa99a;
   --teal-dark: #0b7c70;
   --teal-soft: #e2f7f4;
-  --warm: #ff805d;
-  --warm-dark: #b0441f;
-  --warm-soft: #ffeee7;
-  --gold: #f5b83d;
-  --gold-soft: #fff6df;
-  --line: #e1e7f0;
-  --line-strong: #c9d3e2;
+  --gold: #f59e0b;
+  --gold-soft: #fff4e0;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
   --danger: #c8322a;
   --danger-soft: #fdeeec;
 
-  /* Legacy aliases kept so every page shares the new palette */
+  /* Semantic names used across the application */
+  --accent: var(--indigo);
+  --accent-strong: var(--indigo-strong);
+  --accent-soft: var(--indigo-soft);
+  --warm: var(--ember);
+  --warm-dark: var(--ember-dark);
+  --warm-soft: var(--ember-soft);
+
+  /* Legacy aliases kept so every page shares the same palette */
   --porcelain: var(--bg);
   --porcelain-2: var(--surface);
   --porcelain-3: var(--bg-2);
-  --violet: var(--accent);
-  --violet-dark: var(--accent-strong);
-  --violet-soft: var(--accent-soft);
-  --coral: var(--warm);
-  --coral-soft: var(--warm-soft);
+  --violet: var(--indigo);
+  --violet-dark: var(--indigo-strong);
+  --violet-soft: var(--indigo-soft);
+  --coral: var(--ember);
+  --coral-soft: var(--ember-soft);
   --mint: var(--teal);
   --mint-soft: var(--teal-soft);
   --sun: var(--gold);
@@ -72,10 +97,10 @@
   --radius-md: 14px;
   --radius-lg: 22px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.05), 0 2px 8px rgba(20, 33, 61, 0.04);
-  --shadow-md: 0 8px 24px rgba(20, 33, 61, 0.07), 0 2px 6px rgba(20, 33, 61, 0.04);
-  --shadow-lg: 0 24px 60px rgba(20, 33, 61, 0.11);
-  --shadow-focus: 0 0 0 3px rgba(99, 91, 255, 0.3);
+  --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.05), 0 2px 8px rgba(17, 17, 17, 0.04);
+  --shadow-md: 0 8px 24px rgba(17, 17, 17, 0.08), 0 2px 6px rgba(17, 17, 17, 0.04);
+  --shadow-lg: 0 24px 60px rgba(17, 17, 17, 0.14);
+  --shadow-focus: 0 0 0 3px rgba(99, 91, 255, 0.32);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -85,7 +110,6 @@
   --dur-slow: 520ms;
 
   /* Layout */
-  --sidebar: 252px;
   --topbar: 64px;
   --maxw: 1320px;
 }

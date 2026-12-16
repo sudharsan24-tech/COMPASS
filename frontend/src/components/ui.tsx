@@ -79,7 +79,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(16, 23, 51, 0.42)",
+        background: "rgba(17, 17, 17, 0.5)",
         display: "grid",
         placeItems: "center",
         padding: 20,

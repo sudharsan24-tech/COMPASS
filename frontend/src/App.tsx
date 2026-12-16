@@ -1,5 +1,7 @@
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import ParticlePreloader from "./components/ParticlePreloader";
+import { usePageTransition } from "./components/PageTransition";
 import Shell from "./components/Shell";
 import { Skeleton } from "./components/ui";
 import { useAuth } from "./stores/auth";
@@ -38,6 +40,44 @@ function Loading() {
   );
 }
 
+/** Settle a boot task within a time limit so one slow service never blocks the preloader. */
+function settleWithin(task: Promise<unknown>, ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(finish, ms);
+    task.then(finish, finish);
+  });
+}
+
+/** Fonts are needed for the particle wordmark. A font failure is not fatal. */
+async function waitForFonts(): Promise<void> {
+  if (!("fonts" in document)) return;
+  try {
+    await Promise.all([
+      document.fonts.load('700 420px "Geist"'),
+      document.fonts.load('500 16px "Geist"'),
+      document.fonts.load('700 16px "Geist Mono"'),
+      document.fonts.load('italic 400 16px "Instrument Serif"'),
+    ]);
+    await document.fonts.ready;
+  } catch {
+    /* fall back to system fonts */
+  }
+}
+
+function waitForWindowLoad(): Promise<void> {
+  if (document.readyState === "complete") return Promise.resolve();
+  return new Promise((resolve) => {
+    window.addEventListener("load", () => resolve(), { once: true });
+  });
+}
+
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, token } = useAuth();
   const location = useLocation();
@@ -55,12 +95,80 @@ function RequireRole({ roles, children }: { roles: string[]; children: ReactNode
 export default function App() {
   const hydrate = useAuth((state) => state.hydrate);
   const user = useAuth((state) => state.user);
+  const [bootReady, setBootReady] = useState(false);
+  const [revealApp, setRevealApp] = useState(false);
+  const [preloaderDone, setPreloaderDone] = useState(false);
+  const { markBootstrapped } = usePageTransition();
+  const bootTimerRef = useRef<number | null>(null);
 
+  // Boot tasks only: session restore, fonts, initial page load and the Studio
+  // chunk when that is the requested destination. Internal navigation never
+  // remounts this component, so the preloader runs once per full page load.
   useEffect(() => {
-    void hydrate();
+    let cancelled = false;
+    const boot = async () => {
+      await Promise.all([
+        settleWithin(hydrate(), 3500),
+        settleWithin(waitForFonts(), 2400),
+        settleWithin(waitForWindowLoad(), 2600),
+      ]);
+      if (cancelled) return;
+      if (window.location.pathname.startsWith("/studio") && useAuth.getState().user) {
+        await settleWithin(import("./studio/Studio"), 3200);
+        if (cancelled) return;
+      }
+      setBootReady(true);
+    };
+    void boot();
+    return () => {
+      cancelled = true;
+    };
   }, [hydrate]);
 
+  // Safety net: never leave the overlay blocking the application.
+  useEffect(() => {
+    if (!bootReady || preloaderDone) return;
+    const safeguard = window.setTimeout(() => {
+      if (bootTimerRef.current !== null) {
+        window.clearTimeout(bootTimerRef.current);
+        bootTimerRef.current = null;
+      }
+      markBootstrapped();
+      setRevealApp(true);
+      setPreloaderDone(true);
+    }, 8000);
+    return () => window.clearTimeout(safeguard);
+  }, [bootReady, preloaderDone, markBootstrapped]);
+
+  useEffect(() => {
+    return () => {
+      if (bootTimerRef.current !== null) window.clearTimeout(bootTimerRef.current);
+    };
+  }, []);
+
+  const handleReveal = () => {
+    setRevealApp(true);
+    // Let initial guard redirects settle under the preloader before user
+    // navigation is routed through the curtain.
+    if (bootTimerRef.current !== null) window.clearTimeout(bootTimerRef.current);
+    bootTimerRef.current = window.setTimeout(() => {
+      bootTimerRef.current = null;
+      markBootstrapped();
+    }, 180);
+  };
+
+  const handlePreloaderDone = () => {
+    if (bootTimerRef.current !== null) {
+      window.clearTimeout(bootTimerRef.current);
+      bootTimerRef.current = null;
+    }
+    markBootstrapped();
+    setPreloaderDone(true);
+  };
+
   return (
+    <>
+      {revealApp && (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route
@@ -103,5 +211,14 @@ export default function App() {
       />
       <Route path="*" element={<NotFound user={user} />} />
     </Routes>
+      )}
+      {!preloaderDone && (
+        <ParticlePreloader
+          ready={bootReady}
+          onReveal={handleReveal}
+          onDone={handlePreloaderDone}
+        />
+      )}
+    </>
   );
 }

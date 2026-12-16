@@ -6,10 +6,10 @@ import { Badge, Card, Empty, ErrorNote, Skeleton, STATUS_TONE, useApiGet } from 
 import type { Roadmap, RoadmapNode } from "../types";
 
 const NODE_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  completed: { bg: "#e2fbf6", border: "#14b8a0", text: "#0b6b5f" },
-  in_progress: { bg: "#ecebff", border: "#635bff", text: "#4b44d6" },
-  recommended: { bg: "#fff8dc", border: "#e2b800", text: "#7a5a00" },
-  blocked: { bg: "#eef1fb", border: "#c9d1e8", text: "#5b6480" },
+  completed: { bg: "#e2f7f4", border: "#0fa99a", text: "#0b7c70" },
+  in_progress: { bg: "#eeebff", border: "#635bff", text: "#4b44d6" },
+  recommended: { bg: "#fff4e0", border: "#f59e0b", text: "#92400e" },
+  blocked: { bg: "#f1f5f9", border: "#cbd5e1", text: "#4b5563" },
 };
 
 function SkillNode({ data }: NodeProps<{ node: RoadmapNode }>) {
@@ -23,7 +23,7 @@ function SkillNode({ data }: NodeProps<{ node: RoadmapNode }>) {
         borderRadius: 12,
         padding: "9px 12px",
         minWidth: 156,
-        boxShadow: "0 6px 16px rgba(23,37,84,0.08)",
+        boxShadow: "0 6px 16px rgba(17,17,17,0.08)",
         fontSize: 12,
         fontWeight: 650,
       }}
@@ -68,7 +68,7 @@ export default function RoadmapPage() {
       source: edge.from,
       target: edge.to,
       animated: data.nodes.find((node) => node.slug === edge.to)?.status === "recommended",
-      style: { stroke: "#c9d1e8", strokeWidth: 1.5 },
+      style: { stroke: "#cbd5e1", strokeWidth: 1.5 },
     }));
     return { nodes: flowNodes, edges: flowEdges };
   }, [data]);
@@ -114,7 +114,7 @@ export default function RoadmapPage() {
             }}
             onPaneClick={() => setChosen(null)}
           >
-            <Background color="#dfe4f3" gap={22} />
+            <Background color="#e2e8f0" gap={22} />
             <Controls showInteractive={false} />
           </ReactFlow>
         </Card>
