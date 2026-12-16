@@ -58,17 +58,6 @@ class TutorRequest(BaseModel):
     difficulty: Optional[Literal["beginner", "intermediate", "advanced"]] = None
 
 
-class AssessmentSubmit(BaseModel):
-    answers: Dict[str, str]
-
-
-class GenerateAssessmentRequest(BaseModel):
-    concept_id: int
-    kind: Literal["quiz", "short", "scenario"] = "quiz"
-    difficulty: Literal["beginner", "intermediate", "advanced"] = "beginner"
-    count: int = Field(default=4, ge=2, le=8)
-
-
 class SelfReportRequest(BaseModel):
     skill_slug: str
 
@@ -157,7 +146,8 @@ class InterviewAnswer(BaseModel):
 
 
 class StudioStateUpdate(BaseModel):
-    quality: Optional[Literal["high", "balanced", "low"]] = None
+    # Legacy values (balanced, low) are still accepted and mapped on write.
+    quality: Optional[Literal["performance", "high", "ultra", "balanced", "low"]] = None
     last_object: Optional[str] = Field(default=None, max_length=40)
     visited: bool = False
 

@@ -1,4 +1,10 @@
-"""AI study companion, assessments, skills and project evidence."""
+"""AI study companion, skills and project evidence.
+
+The dedicated assessment feature was removed in COMPASS V2. Its historical
+tables and records stay in the database for evidence provenance; no active
+route creates or scores assessments. Competency evidence comes from reviewed
+projects, GitHub links, certifications, faculty review and self reports.
+"""
 
 from __future__ import annotations
 
@@ -17,8 +23,6 @@ from ...db.base import get_db
 from ...db.models import (
     AIConversation,
     AIMessage,
-    Assessment,
-    AssessmentAttempt,
     Concept,
     LearningResource,
     ProjectSubmission,
@@ -28,14 +32,11 @@ from ...db.models import (
     Subject,
 )
 from ...schemas import (
-    AssessmentSubmit,
-    GenerateAssessmentRequest,
     ProjectCreate,
     ProjectReview,
     SelfReportRequest,
     TutorRequest,
 )
-from ...services import assessment as assessment_service
 from ...services import skills as skill_service
 from ...services.competency import record_evidence, self_report
 
@@ -149,94 +150,6 @@ def conversation_detail(conversation_id: int, student=Depends(current_student), 
 
 
 # ---------------------------------------------------------------------------
-# Assessments
-# ---------------------------------------------------------------------------
-@router.get("/assessments")
-def list_assessments(
-    concept_id: Optional[int] = None,
-    subject_id: Optional[int] = None,
-    student=Depends(current_student),
-    db: Session = Depends(get_db),
-):
-    query = db.query(Assessment).filter(Assessment.status.in_(("published", "draft")))
-    if concept_id:
-        query = query.filter(Assessment.concept_id == concept_id)
-    if subject_id:
-        query = query.filter(Assessment.subject_id == subject_id)
-    rows = query.order_by(Assessment.id.desc()).limit(60).all()
-    return [
-        {
-            "id": row.id,
-            "title": row.title,
-            "kind": row.kind,
-            "difficulty": row.difficulty,
-            "concept": row.concept.name if row.concept else None,
-            "question_count": len(row.questions),
-            "generated_by": row.generated_by,
-        }
-        for row in rows
-    ]
-
-
-@router.get("/assessments/{assessment_id}")
-def get_assessment(assessment_id: int, student=Depends(current_student), db: Session = Depends(get_db)):
-    assessment = db.get(Assessment, assessment_id)
-    if assessment is None:
-        raise HTTPException(404, "Assessment not found")
-    return assessment_service.serialize_assessment(assessment)
-
-
-@router.post("/assessments/{assessment_id}/submit")
-def submit_assessment(
-    assessment_id: int, payload: AssessmentSubmit, student=Depends(current_student), db: Session = Depends(get_db)
-):
-    assessment = db.get(Assessment, assessment_id)
-    if assessment is None:
-        raise HTTPException(404, "Assessment not found")
-    return assessment_service.submit_attempt(db, student, assessment, payload.answers)
-
-
-@router.post("/assessments/generate")
-async def generate_assessment(
-    payload: GenerateAssessmentRequest, student=Depends(current_student), db: Session = Depends(get_db)
-):
-    concept = db.get(Concept, payload.concept_id)
-    if concept is None:
-        raise HTTPException(404, "Concept not found")
-    assessment = await assessment_service.generate_assessment(
-        db,
-        concept=concept,
-        kind=payload.kind,
-        difficulty=payload.difficulty,
-        count=payload.count,
-        author_id=student.user_id,
-    )
-    return assessment_service.serialize_assessment(assessment)
-
-
-@router.get("/assessments/me/attempts")
-def my_attempts(student=Depends(current_student), db: Session = Depends(get_db)):
-    rows = (
-        db.query(AssessmentAttempt)
-        .filter(AssessmentAttempt.student_id == student.id)
-        .order_by(AssessmentAttempt.id.desc())
-        .limit(30)
-        .all()
-    )
-    return [
-        {
-            "id": row.id,
-            "assessment_id": row.assessment_id,
-            "score": row.score,
-            "status": row.status,
-            "submitted_at": row.submitted_at.isoformat() if row.submitted_at else None,
-            "feedback": row.feedback,
-        }
-        for row in rows
-    ]
-
-
-# ---------------------------------------------------------------------------
 # Skills and evidence
 # ---------------------------------------------------------------------------
 @router.get("/skills/me")
@@ -275,7 +188,7 @@ def report_skill(payload: SelfReportRequest, student=Depends(current_student), d
         "slug": payload.skill_slug,
         "level": row.level,
         "status": row.status,
-        "note": "A self report is weak evidence. Verify it with an assessment or a reviewed project.",
+        "note": "A self report is weak evidence. Verify it with a reviewed project or faculty review.",
     }
 
 

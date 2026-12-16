@@ -3,8 +3,10 @@
 COMPASS — Student Industry Roadmap, by Team Forward Praxis.
 
 COMPASS contains original source code. It does not include copied source or
-assets from the reference repositories in `reference/`. Those repositories were
-read for architectural understanding. This file records the licenses of
+assets from the reference repositories in `reference/`, except the MIT-licensed
+Lumen template, whose particle-globe shatter/landmask and glass-ring shader
+ideas were adapted with attribution under its MIT licence. Other repositories
+were read for architectural understanding. This file records the licenses of
 reference material and of the runtime dependencies.
 
 ## Reference repositories consulted
@@ -22,6 +24,7 @@ reference material and of the runtime dependencies.
 | divyashishsingh211-max/careergraph-ai | No license file | Architecture study only. |
 | R51052/internship-guidance-agent | No license file | Architecture study only. |
 | kratos0718/pathforge | No license file | Architecture study only. |
+| MiddleSugar7000/lumen-saas-landing-page-template (`reference/lumen/lumen-saas-landing-page-template`, by Vantle) | MIT (c) 2026 MiddleSugar7000 | Design reference for the COMPASS V2 light theme: floating pill nav, serif-italic display type, telemetry strip, specular pill buttons. The interactive globe's particle landmask, fresnel glass ring and PMREM studio environment are adapted (light palette, new shaders, pointer drag/click semantics) from `js/scene.js`. MIT notice retained here. No Lumen branding, copy, fonts-as-assets, or imagery are used. |
 
 Full audit: `docs/REFERENCE_AUDIT.md`.
 
@@ -91,6 +94,8 @@ marked with a source note.
 
 ## Fonts and imagery
 
-COMPASS uses system font stacks and original CSS-drawn graphics. No third-party
-illustration or photographic asset is bundled. The Studio environment is built
-from procedural geometry in code.
+COMPASS loads Geist, Geist Mono and Instrument Serif (SIL Open Font License)
+from Google Fonts with system fallbacks; no font files are bundled. No third-party
+illustration or photographic asset is bundled. The Studio environment and all its
+textures are built procedurally in code. The Studio room composition follows the
+reference photograph supplied by the project owner.

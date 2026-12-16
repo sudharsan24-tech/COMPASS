@@ -1,5 +1,7 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import Globe from "../components/Globe";
 import { Badge, Card, Empty, ErrorNote, Progress, Skeleton, Stat, STATUS_TONE, formatDate, useApiGet } from "../components/ui";
 import type { Dashboard as DashboardData } from "../types";
 
@@ -8,8 +10,8 @@ function Ring({ value }: { value: number }) {
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (Math.max(0, Math.min(100, value)) / 100) * circumference;
   return (
-    <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label={`Readiness ${value} percent`}>
-      <circle cx="66" cy="66" r={radius} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="10" />
+    <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label={`Readiness ${Math.round(value)} percent`}>
+      <circle cx="66" cy="66" r={radius} fill="none" stroke="#e3e9f3" strokeWidth="10" />
       <circle
         cx="66"
         cy="66"
@@ -24,23 +26,32 @@ function Ring({ value }: { value: number }) {
       />
       <defs>
         <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFD54A" />
-          <stop offset="100%" stopColor="#20CDB0" />
+          <stop offset="0%" stopColor="#635BFF" />
+          <stop offset="100%" stopColor="#14B8A6" />
         </linearGradient>
       </defs>
-      <text x="66" y="64" textAnchor="middle" fill="#fff" fontSize="30" fontWeight="800">{Math.round(value)}</text>
-      <text x="66" y="84" textAnchor="middle" fill="rgba(255,255,255,0.7)" fontSize="10" letterSpacing="1.4">READINESS</text>
+      <text x="66" y="64" textAnchor="middle" fill="#14213D" fontSize="30" fontWeight="800">{Math.round(value)}</text>
+      <text x="66" y="84" textAnchor="middle" fill="#526078" fontSize="10" letterSpacing="1.4">READINESS</text>
     </svg>
   );
 }
 
 export default function Dashboard() {
   const { data, error, loading } = useApiGet<DashboardData>("/students/me/dashboard");
+  const navigate = useNavigate();
+  const [entering, setEntering] = useState(false);
+
+  useEffect(() => {
+    if (!entering) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => navigate("/studio"), reduced ? 80 : 640);
+    return () => window.clearTimeout(timer);
+  }, [entering, navigate]);
 
   if (loading) {
     return (
       <div className="stack">
-        <Skeleton height={180} />
+        <Skeleton height={320} />
         <div className="grid cols-4"><Skeleton /><Skeleton /><Skeleton /><Skeleton /></div>
         <Skeleton height={220} />
       </div>
@@ -53,28 +64,52 @@ export default function Dashboard() {
 
   return (
     <div className="stack" style={{ gap: "var(--space-5)" }}>
-      <section className="hero">
-        <div className="row" style={{ justifyContent: "space-between", alignItems: "center", gap: 24 }}>
-          <div style={{ flex: "1 1 380px" }}>
-            <div className="eyebrow" style={{ color: "#FFD54A" }}>Semester {data.student.semester} · {data.student.department ?? "Department not set"}</div>
-            <h1>{data.student.name.split(" ")[0]}, this is your route.</h1>
-            <p>
-              {readiness
-                ? `Target role: ${readiness.role_title}. You cover ${Math.round(readiness.readiness)}% of its required competencies with evidence.`
-                : "Choose a target role to see readiness, gaps and a roadmap."}
-            </p>
-            <div className="row" style={{ marginTop: 16 }}>
-              <Link to="/roadmap" className="btn btn-coral">Open roadmap</Link>
-              <Link to="/tutor" className="btn" style={{ background: "rgba(255,255,255,0.14)", color: "#fff" }}>Ask the study companion</Link>
-            </div>
+      {entering && (
+        <div className="studio-portal" role="status" aria-live="assertive">
+          <span>Entering your workspace</span>
+        </div>
+      )}
+
+      <section className="route-hero" aria-label="Your route">
+        <div className="route-hero-copy">
+          <div className="eyebrow">Semester {data.student.semester} · {data.student.department ?? "Department not set"}</div>
+          <h1 style={{ fontSize: "clamp(2.1rem, 3.6vw, 3.1rem)", letterSpacing: "-0.04em", fontWeight: 500, lineHeight: 1.02 }}>
+            {data.student.name.split(" ")[0]}, this is your <em>route.</em>
+          </h1>
+          <p className="lede" style={{ marginTop: 12 }}>
+            {readiness
+              ? `Target role: ${readiness.role_title}. You cover ${Math.round(readiness.readiness)}% of its required competencies with evidence.`
+              : "Choose a target role to see readiness, gaps and a roadmap."}
+          </p>
+          <div className="row" style={{ marginTop: 18 }}>
+            <Link to="/roadmap" className="btn btn-primary">Open roadmap</Link>
+            <Link to="/tutor" className="btn btn-ghost">Ask the study companion</Link>
           </div>
-          {readiness && <div style={{ display: "grid", placeItems: "center" }}><Ring value={readiness.readiness} /></div>}
+          {readiness && (
+            <div className="row" style={{ marginTop: 22, gap: 16 }}>
+              <Ring value={readiness.readiness} />
+              <div style={{ maxWidth: 240 }}>
+                <div className="stat-label">Career readiness</div>
+                <div style={{ fontSize: "var(--text-sm)", color: "var(--ink-2)", marginTop: 4 }}>
+                  Weighted coverage of {readiness.skills.length} required competencies for {readiness.role_title}.
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="route-hero-visual">
+          <Globe
+            caption="Enter COMPASS Studio"
+            hint="Step into your 3D workspace"
+            ariaLabel="Interactive globe. Drag to rotate, or press Enter to open COMPASS Studio."
+            onEnter={() => setEntering(true)}
+          />
         </div>
       </section>
 
       <section className="grid cols-4">
         <Stat label="Evidenced skills" value={data.skills.tracked} hint={`${data.skills.verified} verified or demonstrated`} />
-        <Stat label="Evidence records" value={data.skills.evidence} hint="Assessments, projects, reviews" />
+        <Stat label="Evidence records" value={data.skills.evidence} hint="Projects, reviews, verified skills" />
         <Stat label="Resume score" value={data.resume.ats_score !== null ? `${data.resume.ats_score}` : "—"} hint={data.resume.pending_suggestions ? `${data.resume.pending_suggestions} suggestion(s) to review` : "No pending suggestions"} />
         <Stat label="Applications" value={data.applications} hint="Tracked in COMPASS" />
       </section>
@@ -88,13 +123,13 @@ export default function Dashboard() {
             </div>
           </div>
           {data.next_actions.length === 0 ? (
-            <Empty title="Nothing urgent">Keep verifying skills with projects and assessments.</Empty>
+            <Empty title="Nothing urgent">Keep verifying skills with projects and faculty reviews.</Empty>
           ) : (
             <div className="list">
               {data.next_actions.map((action, index) => (
                 <div className="list-item" key={`${action.kind}-${index}`}>
                   <div>
-                    <div style={{ fontWeight: 650, color: "var(--navy)" }}>{action.title}</div>
+                    <div style={{ fontWeight: 650, color: "var(--ink)" }}>{action.title}</div>
                     <div className="meta">{action.detail}</div>
                   </div>
                   <Link to={action.link} className="btn btn-ghost btn-sm">Open</Link>
@@ -137,15 +172,15 @@ export default function Dashboard() {
             <Badge tone="violet">{data.skills.evidence} total</Badge>
           </div>
           {data.progress.length < 2 ? (
-            <Empty title="Not enough history yet">Complete an assessment to start the timeline.</Empty>
+            <Empty title="Not enough history yet">Submit a project or add a verified skill to start the timeline.</Empty>
           ) : (
             <div style={{ height: 200 }} aria-hidden="true">
               <ResponsiveContainer>
                 <LineChart data={data.progress} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
-                  <CartesianGrid stroke="#eef1fb" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#5b6480" }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5b6480" }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e4e8f5", fontSize: 12 }} />
+                  <CartesianGrid stroke="#e8eef7" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#526078" }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#526078" }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e1e7f0", fontSize: 12 }} />
                   <Line type="monotone" dataKey="evidence" stroke="#635BFF" strokeWidth={2.5} dot={{ r: 3, fill: "#635BFF" }} />
                 </LineChart>
               </ResponsiveContainer>
@@ -190,16 +225,6 @@ export default function Dashboard() {
           )}
         </Card>
       </div>
-
-      <Card>
-        <div className="spread" style={{ flexWrap: "wrap" }}>
-          <div>
-            <h2>Your space is ready</h2>
-            <p className="lede" style={{ margin: 0 }}>COMPASS Studio is an optional 3D workspace over the same data. Every object opens a real module.</p>
-          </div>
-          <Link to="/studio" className="btn btn-primary">Enter COMPASS Studio</Link>
-        </div>
-      </Card>
 
       <p style={{ fontSize: "var(--text-xs)", color: "var(--muted)" }}>{data.note}</p>
     </div>

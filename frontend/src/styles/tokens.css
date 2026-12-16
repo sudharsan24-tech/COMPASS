@@ -1,39 +1,61 @@
 :root {
-  /* Palette: bright, high contrast, porcelain base */
-  --porcelain: #f8f9ff;
-  --porcelain-2: #ffffff;
-  --porcelain-3: #eef1fb;
-  --violet: #635bff;
-  --violet-dark: #4b44d6;
-  --violet-soft: #ecebff;
-  --coral: #ff804a;
-  --coral-soft: #ffece3;
-  --mint: #14b8a0;
-  --mint-soft: #e2fbf6;
-  --sun: #ffd54a;
-  --sun-soft: #fff8dc;
-  --navy: #172554;
-  --navy-2: #24356b;
-  --ink: #101733;
-  --muted: #5b6480;
-  --line: #e4e8f5;
-  --line-strong: #d2d8ea;
-  --danger: #d92d20;
-  --danger-soft: #fef0ee;
-  --success: #0f766e;
+  /* COMPASS V2 light design system (Lumen-inspired, lighter and contrasting) */
+  --bg: #f7f9fc;
+  --bg-2: #edf2f8;
+  --surface: #ffffff;
+  --surface-2: #f2f6fb;
+  --ink: #14213d;
+  --ink-2: #526078;
+  --accent: #635bff;
+  --accent-strong: #4b44d6;
+  --accent-soft: #eeebff;
+  --teal: #14b8a6;
+  --teal-dark: #0b7c70;
+  --teal-soft: #e2f7f4;
+  --warm: #ff805d;
+  --warm-dark: #b0441f;
+  --warm-soft: #ffeee7;
+  --gold: #f5b83d;
+  --gold-soft: #fff6df;
+  --line: #e1e7f0;
+  --line-strong: #c9d3e2;
+  --danger: #c8322a;
+  --danger-soft: #fdeeec;
+
+  /* Legacy aliases kept so every page shares the new palette */
+  --porcelain: var(--bg);
+  --porcelain-2: var(--surface);
+  --porcelain-3: var(--bg-2);
+  --violet: var(--accent);
+  --violet-dark: var(--accent-strong);
+  --violet-soft: var(--accent-soft);
+  --coral: var(--warm);
+  --coral-soft: var(--warm-soft);
+  --mint: var(--teal);
+  --mint-soft: var(--teal-soft);
+  --sun: var(--gold);
+  --sun-soft: var(--gold-soft);
+  --navy: var(--ink);
+  --navy-2: #243356;
+  --muted: var(--ink-2);
+  --success: var(--teal-dark);
 
   /* Type */
-  --font-display: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
-  --font-body: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, monospace;
+  /* Typography adapted from the Lumen reference: Geist + Instrument Serif italic accents */
+  --font-display: "Geist", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Geist", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: "Geist Mono", "Cascadia Code", "JetBrains Mono", ui-monospace, monospace;
+  --ease-lumen: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-lumen-out: cubic-bezier(0.16, 1, 0.3, 1);
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
-  --text-md: 1rem;
+  --text-md: 0.975rem;
   --text-lg: 1.125rem;
   --text-xl: 1.5rem;
   --text-2xl: 2rem;
   --text-3xl: 2.75rem;
-  --text-hero: clamp(2.4rem, 5vw, 4.2rem);
+  --text-hero: clamp(2.3rem, 5vw, 4rem);
 
   /* Spacing */
   --space-1: 4px;
@@ -47,13 +69,13 @@
 
   /* Surfaces */
   --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(23, 37, 84, 0.06), 0 2px 8px rgba(23, 37, 84, 0.05);
-  --shadow-md: 0 8px 24px rgba(23, 37, 84, 0.08), 0 2px 6px rgba(23, 37, 84, 0.04);
-  --shadow-lg: 0 24px 60px rgba(23, 37, 84, 0.12);
-  --shadow-focus: 0 0 0 3px rgba(99, 91, 255, 0.28);
+  --shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.05), 0 2px 8px rgba(20, 33, 61, 0.04);
+  --shadow-md: 0 8px 24px rgba(20, 33, 61, 0.07), 0 2px 6px rgba(20, 33, 61, 0.04);
+  --shadow-lg: 0 24px 60px rgba(20, 33, 61, 0.11);
+  --shadow-focus: 0 0 0 3px rgba(99, 91, 255, 0.3);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -63,9 +85,9 @@
   --dur-slow: 520ms;
 
   /* Layout */
-  --sidebar: 248px;
-  --topbar: 68px;
-  --maxw: 1280px;
+  --sidebar: 252px;
+  --topbar: 64px;
+  --maxw: 1320px;
 }
 
 @media (prefers-reduced-motion: reduce) {

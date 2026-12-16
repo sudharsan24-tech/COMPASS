@@ -99,7 +99,7 @@ export default function Skills() {
         <Card>
           <div className="card-head"><h2>My skill profile</h2><button className="btn btn-quiet btn-sm" onClick={mine.reload}>Refresh</button></div>
           {mine.loading && <Skeleton height={160} />}
-          {mine.data && mine.data.length === 0 && <Empty title="No skills recorded">Self-report a skill below, then verify it with an assessment.</Empty>}
+          {mine.data && mine.data.length === 0 && <Empty title="No skills recorded">Self-report a skill below, then verify it with a reviewed project.</Empty>}
           <div className="stack">
             {(mine.data ?? []).map((skill) => (
               <div key={skill.slug}>

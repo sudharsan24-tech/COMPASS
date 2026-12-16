@@ -14,6 +14,16 @@ from ...services.notifications import list_for
 
 router = APIRouter(prefix="/students", tags=["students"])
 
+QUALITY_ALIASES = {"balanced": "high", "low": "performance"}
+QUALITY_VALUES = {"performance", "high", "ultra"}
+
+
+def normalize_quality(value: str | None, default: str = "high") -> str:
+    if not value:
+        return default
+    mapped = QUALITY_ALIASES.get(value, value)
+    return mapped if mapped in QUALITY_VALUES else default
+
 
 @router.get("/me/profile")
 def my_profile(student=Depends(current_student), db: Session = Depends(get_db)):
@@ -137,7 +147,7 @@ def studio_state(student=Depends(current_student), db: Session = Depends(get_db)
     evidence_count = db.query(CompetencyEvidence).filter(CompetencyEvidence.student_id == student.id).count()
 
     return {
-        "quality": state.quality,
+        "quality": normalize_quality(state.quality),
         "last_object": state.last_object,
         "visited_count": state.visited_count,
         "student": {"name": student.user.full_name, "semester": student.current_semester},
@@ -159,7 +169,7 @@ def update_studio(payload: StudioStateUpdate, student=Depends(current_student), 
         db.add(state)
         db.flush()
     if payload.quality:
-        state.quality = payload.quality
+        state.quality = normalize_quality(payload.quality, state.quality or "high")
     if payload.last_object:
         state.last_object = payload.last_object
     if payload.visited:

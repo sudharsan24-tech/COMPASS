@@ -1,20 +1,20 @@
-"""End-to-end journey check against the running API.
+"""End-to-end journey check against the running API (COMPASS V2).
 
-Covers: tutor (local model), assessment submit and evidence propagation,
-readiness change, resume suggestion approval, PDF export, placement eligibility,
-faculty verification and analytics.
+Covers: profile, project submission and faculty rubric review as competency
+evidence, skill profile update, readiness recalculation, roadmap, opportunity
+recommendation, resume suggestion approval, PDF export, placement eligibility,
+faculty verification and tutor answer quality.
 
 Usage: .venv/Scripts/python.exe scripts/journey_check.py
 """
 
 from __future__ import annotations
 
-import sys
-
 import httpx
 
 BASE = "http://127.0.0.1:8000/api/v1"
 PASSWORD = "Compass@2026"
+PROJECT_TITLE = "Journey check: student analytics dashboard"
 
 
 def login(client: httpx.Client, email: str) -> dict:
@@ -34,36 +34,86 @@ def main() -> int:
         before = client.get(f"{BASE}/careers/gaps", headers=student).json()
         print(f"readiness before: {before['readiness']}")
 
-        assessments = client.get(f"{BASE}/assessments", headers=student).json()
-        target = next((item for item in assessments if "SQL" in item["title"]), assessments[0])
-        detail = client.get(f"{BASE}/assessments/{target['id']}", headers=student).json()
-        answers = {}
-        for question in detail["questions"]:
-            if question["kind"] == "mcq" and question["options"]:
-                answers[str(question["id"])] = question["options"][0]
-            else:
-                answers[str(question["id"])] = (
-                    "A left join keeps every customer and fills missing values with null. "
-                    "For example, count rows with COUNT(*) and non-null values with COUNT(column). "
-                    "Use COALESCE and GROUP BY to total orders per customer."
-                )
-        result = client.post(f"{BASE}/assessments/{target['id']}/submit", json={"answers": answers}, headers=student)
-        if result.status_code != 200:
-            print("FAIL assessment submit", result.status_code, result.text[:300])
+        # The dedicated assessment feature is retired: the API must not serve it.
+        retired = client.get(f"{BASE}/assessments", headers=student)
+        print(f"retired /assessments route: {retired.status_code}")
+        if retired.status_code != 404:
             failures += 1
+
+        # Reuse the journey project when it exists so repeated runs stay clean.
+        mine = client.get(f"{BASE}/projects/me", headers=student).json()
+        existing = next((item for item in mine if item["title"] == PROJECT_TITLE), None)
+        if existing is None:
+            created = client.post(
+                f"{BASE}/projects",
+                json={
+                    "title": PROJECT_TITLE,
+                    "description": "A dashboard that visualises evidence over time and explains each readiness value.",
+                    "github_url": "https://github.com/example/student-analytics-dashboard",
+                    "tech_tags": ["python", "sql", "react"],
+                    "skill_slugs": ["python", "sql", "data-visualization"],
+                },
+                headers=student,
+            )
+            if created.status_code != 201:
+                print("FAIL project submit", created.status_code, created.text[:300])
+                failures += 1
+                project_id = None
+            else:
+                project_id = created.json()["id"]
         else:
-            payload = result.json()
-            print(f"assessment score: {payload['score']} status: {payload['status']} awarded: {payload['awarded_skills']}")
+            project_id = existing["id"]
+            if existing["status"] != "reviewed":
+                # Already submitted by an earlier run; review it now.
+                pass
+
+        if project_id is not None:
+            pending = client.get(f"{BASE}/faculty/projects/pending", headers=faculty).json()
+            needs_review = any(item["id"] == project_id for item in pending)
+            if needs_review:
+                reviewed = client.post(
+                    f"{BASE}/projects/{project_id}/review",
+                    json={
+                        "rubric": {
+                            "correctness": 3.5,
+                            "depth": 3.5,
+                            "clarity": 4,
+                            "testing": 3,
+                            "impact": 3.5,
+                        },
+                        "note": "Journey check: clear evidence of Python and SQL skills.",
+                        "approve": True,
+                    },
+                    headers=faculty,
+                )
+                if reviewed.status_code != 200:
+                    print("FAIL project review", reviewed.status_code, reviewed.text[:300])
+                    failures += 1
+                else:
+                    payload = reviewed.json()
+                    print(f"project review: score {payload['score']} awarded {payload['awarded_skills']}")
+            else:
+                print("project already reviewed in an earlier run")
+
+        skills = client.get(f"{BASE}/skills/me", headers=student).json()
+        first = next((item for item in skills if item["slug"] == "sql"), None)
+        print(f"skill profile after evidence: sql -> {first['status'] if first else 'missing'} level {first['level'] if first else 0}")
 
         after = client.get(f"{BASE}/careers/gaps", headers=student).json()
         print(f"readiness after: {after['readiness']}")
 
+        roadmap = client.get(f"{BASE}/careers/roadmap", headers=student).json()
+        print(f"roadmap nodes: {len(roadmap['nodes'])}, next: {roadmap.get('next', [])[:3]}, cycle-free: {len(roadmap.get('cycles', [])) == 0}")
+
+        recommended = client.get(f"{BASE}/opportunities/recommended?limit=3", headers=student).json()
+        print(f"opportunity recommendations: {len(recommended['opportunities'])}")
+
         resume = client.get(f"{BASE}/resume/me", headers=student).json()
-        pending = [item for item in resume["suggestions"] if item["status"] == "pending"]
-        print(f"pending resume suggestions: {len(pending)}")
-        if pending:
+        pending_suggestions = [item for item in resume["suggestions"] if item["status"] == "pending"]
+        print(f"pending resume suggestions: {len(pending_suggestions)}")
+        if pending_suggestions:
             decision = client.post(
-                f"{BASE}/resume/me/suggestions/{pending[0]['id']}", json={"action": "approve"}, headers=student
+                f"{BASE}/resume/me/suggestions/{pending_suggestions[0]['id']}", json={"action": "approve"}, headers=student
             )
             print("approve suggestion:", decision.status_code, decision.json().get("status"))
             if decision.status_code != 200:
@@ -83,8 +133,11 @@ def main() -> int:
 
         overview = client.get(f"{BASE}/faculty/overview", headers=faculty)
         data = overview.json()
-        print("faculty overview:", overview.status_code, "cohort", data.get("cohort_size"), "suppressed", data.get("suppressed"))
-        if overview.status_code != 200:
+        print(
+            "faculty overview:", overview.status_code, "cohort", data.get("cohort_size"),
+            "suppressed", data.get("suppressed"), "evidence", data.get("evidence_stats"),
+        )
+        if overview.status_code != 200 or "assessment_stats" in data:
             failures += 1
 
         tutor = client.post(

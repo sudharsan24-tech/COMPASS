@@ -343,7 +343,9 @@ class CompetencyEvidence(Base, TimestampMixin):
 
 
 # ---------------------------------------------------------------------------
-# Assessment and projects
+# Deprecated assessment tables (COMPASS V2). Kept read-only for historical
+# evidence provenance: competency_evidence rows may reference these records.
+# No active route creates, scores or lists assessments.
 # ---------------------------------------------------------------------------
 class Assessment(Base, TimestampMixin):
     __tablename__ = "assessments"
@@ -717,7 +719,7 @@ class StudioState(Base, TimestampMixin):
 
     id = Column(Integer, primary_key=True)
     student_id = Column(Integer, ForeignKey("student_profiles.id"), unique=True, nullable=False)
-    quality = Column(String(20), default="high")  # high | balanced | low
+    quality = Column(String(20), default="high")  # performance | high | ultra (legacy: balanced, low)
     last_object = Column(String(40))
     visited_count = Column(Integer, default=0)
     state = Column(JSON, default=dict)

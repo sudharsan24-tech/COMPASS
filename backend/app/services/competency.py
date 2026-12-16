@@ -238,7 +238,7 @@ def self_report(db: Session, student: StudentProfile, skill_slug: str) -> Option
         source_ref="Student self report",
         level=1,
         confidence=0.3,
-        note="Self reported. Verify with an assessment to raise this.",
+        note="Self reported. Verify with a reviewed project or faculty review to raise this.",
         propose_resume_update=False,
     )
     if evidence is None:

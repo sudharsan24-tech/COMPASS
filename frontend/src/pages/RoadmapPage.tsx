@@ -154,7 +154,7 @@ export default function RoadmapPage() {
                   </div>
                 )}
                 <div className="row">
-                  <Link to="/assess" className="btn btn-primary btn-sm">Verify this skill</Link>
+                  <Link to="/skills" className="btn btn-primary btn-sm">Add evidence</Link>
                   <Link to="/tutor" className="btn btn-ghost btn-sm">Study it</Link>
                 </div>
               </div>

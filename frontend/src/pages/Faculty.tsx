@@ -48,7 +48,7 @@ export default function Faculty() {
 
       <div className="grid cols-4">
         <div className="stat"><div className="stat-label">Cohort</div><div className="stat-value">{data.cohort_size}</div><div className="stat-hint">Students in scope</div></div>
-        <div className="stat"><div className="stat-label">Assessments</div><div className="stat-value">{data.assessment_stats?.attempts ?? 0}</div><div className="stat-hint">Mean {data.assessment_stats?.mean_score ?? 0}%</div></div>
+        <div className="stat"><div className="stat-label">Evidence records</div><div className="stat-value">{data.evidence_stats?.records ?? 0}</div><div className="stat-hint">{data.evidence_stats?.verified ?? 0} faculty-verified</div></div>
         <div className="stat"><div className="stat-label">Skills tracked</div><div className="stat-value">{data.skills?.length ?? 0}</div><div className="stat-hint">With at least one record</div></div>
         <div className="stat"><div className="stat-label">Weakest area</div><div className="stat-value" style={{ fontSize: "1.1rem" }}>{data.weakest_skills?.[0]?.name ?? "—"}</div><div className="stat-hint">Lowest mean level</div></div>
       </div>

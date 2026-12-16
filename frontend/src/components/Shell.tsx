@@ -13,7 +13,6 @@ const STUDENT_NAV: NavItem[] = [
   { to: "/", label: "Dashboard", group: "Journey" },
   { to: "/curriculum", label: "Curriculum", group: "Journey" },
   { to: "/tutor", label: "Study companion", group: "Journey" },
-  { to: "/assess", label: "Assessments", group: "Journey" },
   { to: "/skills", label: "Skills and evidence", group: "Journey" },
   { to: "/careers", label: "Career roles", group: "Career" },
   { to: "/gaps", label: "Skill gaps", group: "Career" },
@@ -44,7 +43,7 @@ export function navForRole(role: string | undefined): NavItem[] {
 
 function BrandMark() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="9.2" stroke="white" strokeWidth="1.7" opacity="0.85" />
       <path d="M15.8 8.2 13 13l-4.8 2.8L11 11z" fill="white" />
     </svg>
@@ -76,7 +75,7 @@ export default function Shell() {
           </span>
         </Link>
 
-        <nav>
+        <nav aria-label="Sections">
           {groups.map((group) => (
             <div key={group}>
               <div className="nav-group-label">{group}</div>
@@ -97,15 +96,9 @@ export default function Shell() {
           ))}
         </nav>
 
-        {user?.role === "student" && (
-          <Link to="/studio" className="btn btn-primary" style={{ marginTop: "auto" }}>
-            Enter COMPASS Studio
-          </Link>
-        )}
-
-        <div style={{ fontSize: "var(--text-xs)", color: "var(--muted)", padding: "4px 8px" }}>
+        <div style={{ marginTop: "auto", fontSize: "var(--text-xs)", color: "var(--muted)", padding: "10px 8px 4px", borderTop: "1px solid var(--line)" }}>
           Signed in as
-          <div style={{ color: "var(--navy)", fontWeight: 700, fontSize: "var(--text-sm)" }}>{user?.full_name}</div>
+          <div style={{ color: "var(--ink)", fontWeight: 700, fontSize: "var(--text-sm)" }}>{user?.full_name}</div>
           <Badge tone={user?.role === "student" ? "violet" : user?.role === "faculty" ? "mint" : "coral"}>
             {user?.role === "placement" ? "Placement officer" : user?.role}
           </Badge>
@@ -118,20 +111,15 @@ export default function Shell() {
             Menu
           </button>
           <div>
-            <div style={{ fontSize: "0.68rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--muted)" }}>
+            <div style={{ fontSize: "0.66rem", letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--muted)" }}>
               COMPASS
             </div>
-            <div style={{ fontWeight: 700, color: "var(--navy)", lineHeight: 1.1 }}>
+            <div style={{ fontWeight: 700, color: "var(--ink)", lineHeight: 1.15 }}>
               {user?.role === "faculty" ? "Institutional intelligence" : user?.role === "placement" ? "Campus placements" : "Student workspace"}
             </div>
           </div>
           <div className="spacer" />
           {user?.is_demo && <Badge tone="sun">Demo account</Badge>}
-          {user?.role === "student" && (
-            <Link to="/studio" className="btn btn-ghost btn-sm">
-              Studio
-            </Link>
-          )}
           <button
             className="btn btn-quiet"
             onClick={() => {

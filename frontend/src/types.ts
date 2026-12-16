@@ -73,7 +73,6 @@ export interface Dashboard {
   readiness: Readiness | null;
   priority_gaps: Gap[];
   progress: { month: string; evidence: number }[];
-  assessments: { id: number; score: number | null; status: string; submitted_at: string | null }[];
   interviews: { id: number; mode: string; score: number | null; completed_at: string | null }[];
   projects: { count: number; reviewed: number };
   resume: { exists: boolean; ats_score: number | null; completeness: number | null; pending_suggestions: number };
@@ -162,47 +161,6 @@ export interface OpportunityDetail {
   bookmarked: boolean;
   application_status: string | null;
   note: string;
-}
-
-export interface AssessmentSummary {
-  id: number;
-  title: string;
-  kind: string;
-  difficulty: string;
-  concept: string | null;
-  question_count: number;
-  generated_by: string;
-}
-
-export interface AssessmentQuestion {
-  id: number;
-  position: number;
-  prompt: string;
-  kind: "mcq" | "short" | "coding" | "scenario";
-  options: string[] | null;
-  points: number;
-  skill_slugs: string[];
-}
-
-export interface Assessment {
-  id: number;
-  title: string;
-  kind: string;
-  difficulty: string;
-  concept: string | null;
-  subject: string | null;
-  generated_by: string;
-  questions: AssessmentQuestion[];
-}
-
-export interface AssessmentResult {
-  attempt_id: number;
-  score: number;
-  status: string;
-  per_question: Record<string, { score: number; reason: string; points: number; needs_review?: boolean }>;
-  feedback: string;
-  awarded_skills: { skill: string; level: number; accuracy: number }[];
-  needs_review: boolean;
 }
 
 export interface TutorSource {
@@ -309,7 +267,7 @@ export interface FacultyOverview {
   skills?: { slug: string; name: string; practising_students: number; verified_students: number; mean_level: number }[];
   weakest_skills?: { slug: string; name: string; practising_students: number; verified_students: number; mean_level: number }[];
   role_readiness?: { role: string; mean_readiness: number; students_above_60: number }[];
-  assessment_stats?: { attempts: number; mean_score: number };
+  evidence_stats?: { records: number; verified: number };
   subjects?: { subject: string; semester: number; concepts: number; verification: string }[];
   note?: string;
 }
@@ -337,7 +295,7 @@ export interface CampusDrive {
 }
 
 export interface StudioState {
-  quality: "high" | "balanced" | "low";
+  quality: "performance" | "high" | "ultra";
   last_object: string | null;
   visited_count: number;
   student: { name: string; semester: number };

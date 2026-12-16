@@ -128,3 +128,39 @@ def test_curriculum_is_labelled_unverified(client):
 def test_unknown_opportunity_returns_404(client):
     student = token(client, "student@compass.demo")
     assert client.get("/api/v1/opportunities/999999", headers=auth(student)).status_code == 404
+
+
+def test_retired_assessment_routes_are_gone(client):
+    student = token(client, "student@compass.demo")
+    for method, path in (
+        ("get", "/api/v1/assessments"),
+        ("get", "/api/v1/assessments/1"),
+        ("get", "/api/v1/assessments/me/attempts"),
+        ("post", "/api/v1/assessments/1/submit"),
+        ("post", "/api/v1/assessments/generate"),
+    ):
+        response = getattr(client, method)(path, headers=auth(student))
+        assert response.status_code == 404, (path, response.status_code)
+
+
+def test_dashboard_has_no_active_assessment_metrics(client):
+    student = token(client, "student@compass.demo")
+    body = client.get("/api/v1/students/me/dashboard", headers=auth(student)).json()
+    assert "assessments" not in body
+    assert all(action["kind"] != "assessment" for action in body["next_actions"])
+    faculty = token(client, "faculty@compass.demo")
+    overview = client.get("/api/v1/faculty/overview", headers=auth(faculty)).json()
+    assert "assessment_stats" not in overview
+    assert "evidence_stats" in overview
+
+
+def test_studio_quality_aliases_are_normalised(client):
+    student = token(client, "student@compass.demo")
+    current = client.get("/api/v1/students/me/studio", headers=auth(student)).json()
+    assert current["quality"] in {"performance", "high", "ultra"}
+    # Legacy value maps to the new mode name; restore the original value afterwards.
+    response = client.patch("/api/v1/students/me/studio", json={"quality": "low"}, headers=auth(student))
+    assert response.status_code == 200
+    assert response.json()["quality"] == "performance"
+    restore = client.patch("/api/v1/students/me/studio", json={"quality": current["quality"]}, headers=auth(student))
+    assert restore.status_code == 200

@@ -37,7 +37,7 @@ export default function Analytics() {
       <div className="grid cols-4">
         <div className="stat"><div className="stat-label">Readiness</div><div className="stat-value">{readiness ? `${Math.round(readiness.readiness)}%` : "—"}</div><div className="stat-hint">{readiness?.role_title ?? "No target role"}</div></div>
         <div className="stat"><div className="stat-label">Evidence</div><div className="stat-value">{data.skills.evidence}</div><div className="stat-hint">{data.skills.verified} verified skills</div></div>
-        <div className="stat"><div className="stat-label">Assessments</div><div className="stat-value">{data.assessments.length}</div><div className="stat-hint">Recorded attempts</div></div>
+        <div className="stat"><div className="stat-label">Projects</div><div className="stat-value">{data.projects.reviewed}<span style={{ fontSize: "1rem", color: "var(--muted)" }}> / {data.projects.count}</span></div><div className="stat-hint">Reviewed of submitted</div></div>
         <div className="stat"><div className="stat-label">Interviews</div><div className="stat-value">{data.interviews.length}</div><div className="stat-hint">Practice sessions</div></div>
       </div>
 
@@ -108,13 +108,13 @@ export default function Analytics() {
 
       <div className="grid cols-2">
         <Card>
-          <h2>Recent assessments</h2>
-          {data.assessments.length === 0 && <p style={{ fontSize: "var(--text-sm)", color: "var(--muted)" }}>No attempts yet.</p>}
+          <h2>Interview practice</h2>
+          {data.interviews.length === 0 && <p style={{ fontSize: "var(--text-sm)", color: "var(--muted)", marginTop: 8 }}>No completed mock interview yet.</p>}
           <div className="list">
-            {data.assessments.slice(0, 5).map((attempt) => (
-              <div className="list-item" key={attempt.id}>
-                <div>Attempt {attempt.id} <span className="meta">{attempt.status}</span></div>
-                <Badge tone={(attempt.score ?? 0) >= 70 ? "mint" : "sun"}>{attempt.score ?? 0}%</Badge>
+            {data.interviews.slice(0, 5).map((session) => (
+              <div className="list-item" key={session.id}>
+                <div>Session {session.id} <span className="meta">{session.mode}</span></div>
+                <Badge tone={(session.score ?? 0) >= 70 ? "mint" : "sun"}>{session.score ?? 0}%</Badge>
               </div>
             ))}
           </div>

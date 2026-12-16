@@ -9,7 +9,6 @@ import Curriculum from "./pages/Curriculum";
 import SubjectView from "./pages/SubjectView";
 import ConceptView from "./pages/ConceptView";
 import Tutor from "./pages/Tutor";
-import Assess from "./pages/Assess";
 import Skills from "./pages/Skills";
 import Careers from "./pages/Careers";
 import Gaps from "./pages/Gaps";
@@ -76,7 +75,6 @@ export default function App() {
         <Route path="curriculum/:subjectId" element={<RequireRole roles={["student"]}><SubjectView /></RequireRole>} />
         <Route path="concepts/:conceptId" element={<RequireRole roles={["student"]}><ConceptView /></RequireRole>} />
         <Route path="tutor" element={<RequireRole roles={["student"]}><Tutor /></RequireRole>} />
-        <Route path="assess" element={<RequireRole roles={["student"]}><Assess /></RequireRole>} />
         <Route path="skills" element={<RequireRole roles={["student"]}><Skills /></RequireRole>} />
         <Route path="careers" element={<RequireRole roles={["student"]}><Careers /></RequireRole>} />
         <Route path="gaps" element={<RequireRole roles={["student"]}><Gaps /></RequireRole>} />

@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 
 from ..algorithms.readiness import compute_readiness
 from ..db.models import (
-    AssessmentAttempt,
     CareerRole,
     CompetencyEvidence,
     Concept,
@@ -41,13 +40,6 @@ def student_dashboard(db: Session, student: StudentProfile) -> Dict[str, object]
     verified = [state for state in tracked if state.status in ("verified", "demonstrated")]
     evidence_count = (
         db.query(func.count(CompetencyEvidence.id)).filter(CompetencyEvidence.student_id == student.id).scalar() or 0
-    )
-    attempts = (
-        db.query(AssessmentAttempt)
-        .filter(AssessmentAttempt.student_id == student.id, AssessmentAttempt.status != "in_progress")
-        .order_by(AssessmentAttempt.id.desc())
-        .limit(10)
-        .all()
     )
     interviews = (
         db.query(InterviewSession)
@@ -125,13 +117,13 @@ def student_dashboard(db: Session, student: StudentProfile) -> Dict[str, object]
                 "link": "/resume",
             }
         )
-    if not assessed_count(db, student):
+    if not any(project.status == "reviewed" for project in projects):
         next_actions.append(
             {
-                "kind": "assessment",
-                "title": "Verify a skill with a short quiz",
-                "detail": "Self reports alone do not raise a skill to assessed.",
-                "link": "/assess",
+                "kind": "project",
+                "title": "Add practical evidence with a project",
+                "detail": "Submit a project or repository. A faculty review turns it into verified competency evidence.",
+                "link": "/skills",
             }
         )
     if not interviews:
@@ -161,15 +153,6 @@ def student_dashboard(db: Session, student: StudentProfile) -> Dict[str, object]
         "readiness": readiness,
         "priority_gaps": gaps,
         "progress": [{"month": month, "evidence": timeline[month]} for month in months],
-        "assessments": [
-            {
-                "id": item.id,
-                "score": item.score,
-                "status": item.status,
-                "submitted_at": item.submitted_at.isoformat() if item.submitted_at else None,
-            }
-            for item in attempts
-        ],
         "interviews": [
             {"id": item.id, "mode": item.mode, "score": item.score, "completed_at": item.completed_at.isoformat() if item.completed_at else None}
             for item in interviews
@@ -198,15 +181,6 @@ def student_dashboard(db: Session, student: StudentProfile) -> Dict[str, object]
         "next_actions": next_actions,
         "note": "All metrics are computed from stored evidence. No demonstration value is hardcoded.",
     }
-
-
-def assessed_count(db: Session, student: StudentProfile) -> int:
-    return (
-        db.query(func.count(AssessmentAttempt.id))
-        .filter(AssessmentAttempt.student_id == student.id, AssessmentAttempt.status != "in_progress")
-        .scalar()
-        or 0
-    )
 
 
 def faculty_overview(db: Session, department_id: Optional[int]) -> Dict[str, object]:
@@ -273,14 +247,16 @@ def faculty_overview(db: Session, department_id: Optional[int]) -> Dict[str, obj
         )
     role_readiness.sort(key=lambda item: item["mean_readiness"], reverse=True)
 
-    attempts = (
-        db.query(AssessmentAttempt)
-        .filter(AssessmentAttempt.student_id.in_(student_ids), AssessmentAttempt.status != "in_progress")
+    # Active assessment metrics are retired. Evidence volume is measured from
+    # competency records, including historical records kept for provenance.
+    evidence_rows = (
+        db.query(CompetencyEvidence.is_verified)
+        .filter(CompetencyEvidence.student_id.in_(student_ids))
         .all()
     )
-    assessment_stats = {
-        "attempts": len(attempts),
-        "mean_score": round(sum(item.score or 0 for item in attempts) / len(attempts), 1) if attempts else 0.0,
+    evidence_stats = {
+        "records": len(evidence_rows),
+        "verified": sum(1 for row in evidence_rows if row[0]),
     }
 
     subjects = (
@@ -312,7 +288,7 @@ def faculty_overview(db: Session, department_id: Optional[int]) -> Dict[str, obj
         "skills": skill_summary[:15],
         "weakest_skills": skill_summary[:5],
         "role_readiness": role_readiness,
-        "assessment_stats": assessment_stats,
+        "evidence_stats": evidence_stats,
         "subjects": subject_stats,
         "note": (
             "Aggregates use stored competency records only. AI output never contributes to a student's grade, "
